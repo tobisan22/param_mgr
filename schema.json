@@ -1,0 +1,86 @@
+{
+  "_version": "2.0",
+  "_updated": "2026-03-11",
+  "base_params": [
+    {
+      "id": "mass",
+      "label": "質量 m",
+      "unit": "kg",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Ix",
+      "label": "慣性 Ix",
+      "unit": "kg·m²",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Iy",
+      "label": "慣性 Iy",
+      "unit": "kg·m²",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Iz",
+      "label": "慣性 Iz",
+      "unit": "kg·m²",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Xcg",
+      "label": "重心 Xcg",
+      "unit": "m",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Ycg",
+      "label": "重心 Ycg",
+      "unit": "m",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    },
+    {
+      "id": "Zcg",
+      "label": "重心 Zcg",
+      "unit": "m",
+      "type": "scalar",
+      "value_types": [
+        { "id": "loaded", "label": "Condition-A" },
+        { "id": "empty",  "label": "Condition-B" }
+      ]
+    }
+  ],
+  "extensions": {
+    "vehicle_a": [],
+    "vehicle_b": [],
+    "vehicle_c": []
+  },
+  "csv_sigfigs": {
+    "mass": 2,
+    "inertia": 1,
+    "cg": 2
+  }
+}

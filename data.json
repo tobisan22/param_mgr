@@ -1,0 +1,447 @@
+{
+  "_comment": "設定値管理アプリ 設定値データ / PARAM-MGR-DATA-001",
+  "schema_version": "1.0",
+  "data_updated": "2026-03-11",
+  "vehicles": [
+    {
+      "id": "vehicle_a",
+      "name": "Model-α",
+      "design_cases": [
+        {
+          "id": "case_a",
+          "name": "案A",
+          "versions": [
+            {
+              "date": "2026-03-11",
+              "memo": "慣性パラメータ更新（Rev.3反映）",
+              "configurations": [
+                {
+                  "id": "config_1",
+                  "name": "Phase-1",
+                  "loaded": {
+                    "mass": 1245.0,
+                    "Ix": 321.1,
+                    "Iy": 854.0,
+                    "Iz": 854.0,
+                    "Xcg": 1.234,
+                    "Ycg": 0.012,
+                    "Zcg": -0.003
+                  },
+                  "empty": {
+                    "mass": 482.0,
+                    "Ix": 110.0,
+                    "Iy": 321.0,
+                    "Iz": 320.9,
+                    "Xcg": 1.089,
+                    "Ycg": 0.008,
+                    "Zcg": -0.001
+                  }
+                },
+                {
+                  "id": "config_2",
+                  "name": "Phase-2",
+                  "loaded": {
+                    "mass": 820.0,
+                    "Ix": 210.0,
+                    "Iy": 540.0,
+                    "Iz": 540.0,
+                    "Xcg": 1.012,
+                    "Ycg": 0.010,
+                    "Zcg": -0.002
+                  },
+                  "empty": {
+                    "mass": 310.0,
+                    "Ix": 85.0,
+                    "Iy": 205.0,
+                    "Iz": 205.0,
+                    "Xcg": 0.875,
+                    "Ycg": 0.006,
+                    "Zcg": -0.001
+                  }
+                },
+                {
+                  "id": "config_3",
+                  "name": "Phase-3",
+                  "loaded": {
+                    "mass": 350.0,
+                    "Ix": 98.0,
+                    "Iy": 182.0,
+                    "Iz": 182.0,
+                    "Xcg": 0.785,
+                    "Ycg": 0.005,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 120.0,
+                    "Ix": 32.0,
+                    "Iy": 61.0,
+                    "Iz": 61.0,
+                    "Xcg": 0.650,
+                    "Ycg": 0.003,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_1",
+                  "name": "Config-R1",
+                  "loaded": {
+                    "mass": 210.0,
+                    "Ix": 42.0,
+                    "Iy": 89.0,
+                    "Iz": 89.0,
+                    "Xcg": 0.321,
+                    "Ycg": 0.002,
+                    "Zcg": 0.001
+                  },
+                  "empty": {
+                    "mass": 85.0,
+                    "Ix": 18.0,
+                    "Iy": 38.0,
+                    "Iz": 38.0,
+                    "Xcg": 0.305,
+                    "Ycg": 0.001,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_2",
+                  "name": "Config-R2",
+                  "loaded": {
+                    "mass": 180.0,
+                    "Ix": 38.1,
+                    "Iy": 76.0,
+                    "Iz": 76.0,
+                    "Xcg": 0.298,
+                    "Ycg": -0.001,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 71.0,
+                    "Ix": 15.5,
+                    "Iy": 31.0,
+                    "Iz": 31.0,
+                    "Xcg": 0.282,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                }
+              ],
+              "source_folders": [
+                {
+                  "path": "\\\\server\\proj\\ModelA\\caseA\\Rev3",
+                  "memo": "質量特性"
+                }
+              ],
+              "cell_comments": {
+                "config_1": {
+                  "loaded": {
+                    "mass": "測定誤差±2%"
+                  }
+                }
+              }
+            },
+            {
+              "date": "2026-03-10",
+              "memo": "重心位置修正（測定データ反映）",
+              "configurations": [
+                {
+                  "id": "config_1",
+                  "name": "Phase-1",
+                  "loaded": {
+                    "mass": 1245.0,
+                    "Ix": 321.1,
+                    "Iy": 854.0,
+                    "Iz": 854.0,
+                    "Xcg": 1.229,
+                    "Ycg": 0.015,
+                    "Zcg": -0.004
+                  },
+                  "empty": {
+                    "mass": 482.0,
+                    "Ix": 110.0,
+                    "Iy": 321.0,
+                    "Iz": 320.9,
+                    "Xcg": 1.085,
+                    "Ycg": 0.010,
+                    "Zcg": -0.002
+                  }
+                },
+                {
+                  "id": "config_2",
+                  "name": "Phase-2",
+                  "loaded": {
+                    "mass": 820.0,
+                    "Ix": 210.0,
+                    "Iy": 540.0,
+                    "Iz": 540.0,
+                    "Xcg": 1.008,
+                    "Ycg": 0.012,
+                    "Zcg": -0.003
+                  },
+                  "empty": {
+                    "mass": 310.0,
+                    "Ix": 85.0,
+                    "Iy": 205.0,
+                    "Iz": 205.0,
+                    "Xcg": 0.871,
+                    "Ycg": 0.008,
+                    "Zcg": -0.001
+                  }
+                },
+                {
+                  "id": "config_3",
+                  "name": "Phase-3",
+                  "loaded": {
+                    "mass": 350.0,
+                    "Ix": 98.0,
+                    "Iy": 182.0,
+                    "Iz": 182.0,
+                    "Xcg": 0.782,
+                    "Ycg": 0.006,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 120.0,
+                    "Ix": 32.0,
+                    "Iy": 61.0,
+                    "Iz": 61.0,
+                    "Xcg": 0.648,
+                    "Ycg": 0.004,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_1",
+                  "name": "Config-R1",
+                  "loaded": {
+                    "mass": 210.0,
+                    "Ix": 42.0,
+                    "Iy": 89.0,
+                    "Iz": 89.0,
+                    "Xcg": 0.321,
+                    "Ycg": 0.002,
+                    "Zcg": 0.001
+                  },
+                  "empty": {
+                    "mass": 85.0,
+                    "Ix": 18.0,
+                    "Iy": 38.0,
+                    "Iz": 38.0,
+                    "Xcg": 0.305,
+                    "Ycg": 0.001,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_2",
+                  "name": "Config-R2",
+                  "loaded": {
+                    "mass": 180.0,
+                    "Ix": 38.1,
+                    "Iy": 76.0,
+                    "Iz": 76.0,
+                    "Xcg": 0.298,
+                    "Ycg": -0.001,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 71.0,
+                    "Ix": 15.5,
+                    "Iy": 31.0,
+                    "Iz": 31.0,
+                    "Xcg": 0.282,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                }
+              ],
+              "source_folders": [
+                {
+                  "path": "\\\\server\\proj\\ModelA\\caseA\\Rev2",
+                  "memo": ""
+                }
+              ],
+              "cell_comments": {}
+            }
+          ]
+        },
+        {
+          "id": "case_b",
+          "name": "案B",
+          "versions": [
+            {
+              "date": "2026-03-11",
+              "memo": "初版作成（形態2種、Configは1段のみ）",
+              "configurations": [
+                {
+                  "id": "config_1",
+                  "name": "Phase-1",
+                  "loaded": {
+                    "mass": 1180.0,
+                    "Ix": 300.0,
+                    "Iy": 800.0,
+                    "Iz": 800.0,
+                    "Xcg": 1.190,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 450.0,
+                    "Ix": 105.0,
+                    "Iy": 300.0,
+                    "Iz": 300.0,
+                    "Xcg": 1.050,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "config_2",
+                  "name": "Phase-2",
+                  "loaded": {
+                    "mass": 750.0,
+                    "Ix": 190.0,
+                    "Iy": 500.0,
+                    "Iz": 500.0,
+                    "Xcg": 0.980,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 280.0,
+                    "Ix": 78.0,
+                    "Iy": 190.0,
+                    "Iz": 190.0,
+                    "Xcg": 0.840,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_1",
+                  "name": "Config-R1",
+                  "loaded": {
+                    "mass": 195.0,
+                    "Ix": 40.0,
+                    "Iy": 82.0,
+                    "Iz": 82.0,
+                    "Xcg": 0.310,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 80.0,
+                    "Ix": 17.0,
+                    "Iy": 35.0,
+                    "Iz": 35.0,
+                    "Xcg": 0.295,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                }
+              ],
+              "source_folders": [
+                {
+                  "path": "\\\\server\\proj\\ModelA\\caseB\\Rev1",
+                  "memo": ""
+                }
+              ],
+              "cell_comments": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vehicle_b",
+      "name": "Model-β",
+      "design_cases": [
+        {
+          "id": "case_a",
+          "name": "案A",
+          "versions": [
+            {
+              "date": "2026-03-09",
+              "memo": "初版作成",
+              "configurations": [
+                {
+                  "id": "config_1",
+                  "name": "Standard",
+                  "loaded": {
+                    "mass": 980.0,
+                    "Ix": 250.0,
+                    "Iy": 650.0,
+                    "Iz": 650.0,
+                    "Xcg": 1.050,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 380.0,
+                    "Ix": 92.0,
+                    "Iy": 250.0,
+                    "Iz": 250.0,
+                    "Xcg": 0.920,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_1",
+                  "name": "Config-R1",
+                  "loaded": {
+                    "mass": 160.0,
+                    "Ix": 32.0,
+                    "Iy": 68.0,
+                    "Iz": 68.0,
+                    "Xcg": 0.280,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 65.0,
+                    "Ix": 14.0,
+                    "Iy": 29.0,
+                    "Iz": 29.0,
+                    "Xcg": 0.265,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                },
+                {
+                  "id": "rm_stage_2",
+                  "name": "Config-R2",
+                  "loaded": {
+                    "mass": 140.0,
+                    "Ix": 29.0,
+                    "Iy": 59.0,
+                    "Iz": 59.0,
+                    "Xcg": 0.260,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  },
+                  "empty": {
+                    "mass": 56.0,
+                    "Ix": 12.0,
+                    "Iy": 24.0,
+                    "Iz": 24.0,
+                    "Xcg": 0.245,
+                    "Ycg": 0.000,
+                    "Zcg": 0.000
+                  }
+                }
+              ],
+              "source_folders": [
+                {
+                  "path": "\\\\server\\proj\\ModelB\\caseA\\Rev1",
+                  "memo": ""
+                }
+              ],
+              "cell_comments": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

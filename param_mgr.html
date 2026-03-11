@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARAM//MGR — 設定値管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f0f3f7;
+  --bg2:       #ffffff;
+  --surface:   #ffffff;
+  --surface2:  #f5f7fa;
+  --surface3:  #eaedf2;
+  --border:    #d0d8e4;
+  --border2:   #b0bdd0;
+  --accent:    #1a6fc4;
+  --accent-bg: #e8f0fb;
+  --accent-dk: #1055a0;
+  --accent-lt: #c8ddf5;
+  --warn:      #b86e00;
+  --warn-bg:   #fff7e6;
+  --warn-bdr:  #dda000;
+  --green:     #1a8a4a;
+  --green-bg:  #eaf7ef;
+  --green-bdr: #2ab55e;
+  --red:       #c43030;
+  --red-bg:    #fdf0f0;
+  --red-bdr:   #e05050;
+  --text:      #1a2436;
+  --text2:     #4a5a72;
+  --text3:     #8a9ab2;
+  --mono:      'JetBrains Mono', monospace;
+  --sans:      'Noto Sans JP', sans-serif;
+  --shadow:    0 1px 4px rgba(0,0,0,0.08);
+  --shadow2:   0 2px 12px rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ── LAYOUT ── */
+#app{display:grid;grid-template-rows:48px 1fr 22px;height:100vh}
+#topbar{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,0.18);z-index:100}
+#body{display:grid;grid-template-columns:230px 1fr;overflow:hidden}
+#sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+#main{overflow-y:auto;padding:16px 20px;background:var(--bg)}
+#statusbar{background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 14px;font-family:var(--mono);font-size:10px;color:var(--text3)}
+
+/* ── TOPBAR ── */
+.app-logo{font-family:var(--mono);font-size:15px;font-weight:700;color:#fff;letter-spacing:3px;white-space:nowrap}
+.top-tag{font-family:var(--mono);font-size:9px;border:1px solid rgba(255,255,255,0.35);padding:2px 8px;border-radius:2px;color:rgba(255,255,255,0.8);letter-spacing:1px}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn-top{font-family:var(--sans);font-size:12px;padding:5px 14px;border-radius:4px;cursor:pointer;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:#fff;transition:all .15s;white-space:nowrap}
+.btn-top:hover{background:rgba(255,255,255,0.28)}
+.btn-top-off{opacity:.45}
+
+/* ── BUTTONS ── */
+.btn{font-family:var(--sans);font-size:12px;padding:5px 14px;border-radius:4px;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text2);transition:all .15s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover{background:var(--accent-dk);border-color:var(--accent-dk);color:#fff}
+.btn-warn{border-color:var(--warn-bdr);color:var(--warn);background:var(--warn-bg)}
+.btn-warn:hover{background:#ffe0a0}
+.btn-green{border-color:var(--green-bdr);color:var(--green);background:var(--green-bg)}
+.btn-green:hover{background:#c0f0d5}
+.btn-danger{border-color:var(--red-bdr);color:var(--red);background:var(--red-bg)}
+.btn-danger:hover{background:#fcd8d8}
+.btn-sm{padding:3px 10px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.icon-btn{padding:3px 8px;font-size:12px;line-height:1.4;border-radius:3px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text3);transition:all .12s}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* ── SIDEBAR ── */
+.sb-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding:10px 14px 4px;display:flex;align-items:center;gap:8px}
+.sb-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.tree-node{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;border-left:3px solid transparent;transition:all .12s;color:var(--text2);font-size:12px}
+.tree-node:hover{background:var(--accent-bg);color:var(--accent)}
+.tree-node.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.tree-node.vehicle{font-weight:500;padding-left:10px;font-size:13px}
+.tree-node.case{padding-left:24px;font-size:12px}
+.tree-chevron{font-size:9px;width:10px;flex-shrink:0;color:var(--text3);transition:transform .15s}
+.tree-chevron.open{transform:rotate(90deg)}
+.badge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:10px;border:1px solid var(--border);color:var(--text3);background:var(--surface2)}
+.badge.latest{border-color:var(--green-bdr);color:var(--green);background:var(--green-bg)}
+.sb-add-btn{margin:4px 10px;padding:5px;text-align:center;border:1px dashed var(--border2);border-radius:4px;color:var(--text3);font-size:11px;cursor:pointer;transition:all .15s}
+.sb-add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* ── SIDEBAR DELETE BUTTON ── */
+.tree-node{position:relative}
+.tree-del{
+  display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  padding:1px 7px;font-size:10px;line-height:1.4;border-radius:2px;cursor:pointer;
+  background:var(--red-bg);border:1px solid var(--red-bdr);color:var(--red);
+  z-index:10;white-space:nowrap;
+}
+.tree-node:hover .tree-del{display:block}
+.tree-del:hover{background:var(--red);color:#fff}
+
+/* ── BREADCRUMB ── */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);margin-bottom:14px;flex-wrap:wrap}
+.breadcrumb .sep{color:var(--border2)}
+.breadcrumb .cur{color:var(--text);font-weight:500}
+.breadcrumb-edit-btn{
+  padding:1px 6px;font-size:10px;border-radius:2px;cursor:pointer;
+  background:transparent;border:1px solid transparent;color:var(--text3);
+  transition:all .12s;line-height:1.4;
+}
+.breadcrumb-edit-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* バージョン メタ編集（インライン） */
+.ver-meta-edit{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap}
+.ver-meta-input{
+  font-family:var(--mono);font-size:12px;background:#fff;
+  border:1px solid var(--border2);border-radius:3px;padding:2px 7px;
+  color:var(--text);transition:border-color .12s;
+}
+.ver-meta-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(26,111,196,0.15)}
+.ver-meta-input.date-input{width:130px}
+.ver-meta-input.memo-input{flex:1;min-width:160px}
+
+/* ── PAGE HEADER ── */
+.page-actions{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.page-actions-right{margin-left:auto;display:flex;gap:8px}
+
+/* ══════════════════════════════════════════════
+   VERSION ACCORDION
+══════════════════════════════════════════════ */
+.ver-accordion{display:flex;flex-direction:column;gap:8px}
+
+.ver-panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .15s}
+.ver-panel.open{box-shadow:var(--shadow2);border-color:var(--accent-lt)}
+
+/* ── PANEL HEADER ── */
+.ver-panel-hdr{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:10px 14px;cursor:pointer;background:var(--surface2);
+  border-bottom:1px solid transparent;transition:background .12s;
+  user-select:none;
+}
+.ver-panel.open .ver-panel-hdr{border-bottom-color:var(--border);background:var(--accent-bg)}
+.ver-panel-hdr:hover{background:var(--accent-bg)}
+
+.ver-expand-icon{font-size:11px;color:var(--text3);transition:transform .2s;width:16px;text-align:center;flex-shrink:0}
+.ver-panel.open .ver-expand-icon{transform:rotate(90deg);color:var(--accent)}
+
+.ver-hdr-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ver-date{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent)}
+.ver-memo{font-size:12px;color:var(--text2)}
+.ver-badge-latest{font-family:var(--mono);font-size:9px;padding:1px 7px;border-radius:2px;background:var(--green-bg);border:1px solid var(--green-bdr);color:var(--green)}
+.ver-meta{font-family:var(--mono);font-size:10px;color:var(--text3)}
+
+.ver-hdr-actions{display:flex;gap:6px;align-items:center}
+
+/* ── PANEL BODY ── */
+.ver-panel-body{display:none;padding:0}
+.ver-panel.open .ver-panel-body{display:block}
+
+/* ── EDIT BAR ── */
+.ver-edit-bar{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;
+  background:var(--warn-bg);border-bottom:1px solid var(--warn-bdr);
+}
+.ver-edit-bar-label{font-family:var(--mono);font-size:9px;color:var(--warn);letter-spacing:1px}
+
+/* ══════════════════════════════════════════════
+   PARAM TABLE（CSV同等の横長テーブル）
+══════════════════════════════════════════════ */
+.param-table-wrap{overflow-x:auto;padding:12px 14px 0}
+.param-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap;font-family:var(--mono)}
+
+/* ヘッダー1行目: パラメータ名 */
+.param-table .th-param{
+  background:var(--accent);color:#fff;text-align:center;
+  padding:5px 10px;border:1px solid rgba(255,255,255,0.2);
+  font-size:10px;font-weight:500;letter-spacing:0.3px;
+}
+.param-table .th-param.th-name-col{
+  text-align:left;background:var(--surface3);color:var(--text2);
+  border-color:var(--border);min-width:110px;
+}
+/* データセル */
+.param-table td{
+  padding:4px 10px;border:1px solid var(--border);
+  text-align:right;color:var(--text);font-size:11px;min-width:120px;
+}
+.param-table tr:hover td{background:var(--accent-bg)!important}
+.param-table .null-val{color:var(--text3);font-style:italic}
+
+/* ── DIFF HIGHLIGHT ── */
+.td-diff-changed{background:#fffbe0!important;box-shadow:inset 0 0 0 1px #c9a800;position:relative}
+.td-diff-added  {background:#edfff4!important;box-shadow:inset 0 0 0 1px #2ab55e}
+.diff-delta{display:inline;font-size:9px;color:#7a6100;font-family:var(--mono);white-space:nowrap}
+.diff-badge{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:10px;
+  background:#fffbe0;border:1px solid #c9a800;color:#7a6100;margin-left:6px;white-space:nowrap;cursor:pointer}
+.diff-badge:hover{background:#ffeaa0}
+.diff-base-sel{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:3px;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;margin-left:6px}
+.tr-removed td{opacity:.45;text-decoration:line-through}
+.tr-added td{background:var(--green-bg)!important}
+.diff-legend{display:flex;gap:10px;align-items:center;padding:6px 14px;
+  background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;color:var(--text3)}
+.diff-legend-item{display:flex;align-items:center;gap:4px}
+.diff-swatch{width:10px;height:10px;border-radius:2px;border:1px solid}
+
+/* ── CELL COMMENT ── */
+.cell-wrap{display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.comment-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);
+  flex-shrink:0;cursor:pointer;transition:transform .1s}
+.comment-dot:hover{transform:scale(1.5)}
+.comment-add-btn{display:none;font-size:9px;padding:0 4px;line-height:1.8;border-radius:2px;
+  cursor:pointer;background:var(--accent-bg);border:1px solid var(--accent-lt);color:var(--accent);
+  flex-shrink:0;white-space:nowrap}
+.param-table td:hover .comment-add-btn{display:inline-block}
+.comment-preview{display:block;font-size:9px;color:var(--accent);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.8;cursor:pointer;
+  padding-top:1px;font-family:var(--sans)}
+
+/* ── CSV IMPORT ── */
+.csv-preview-wrap{max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:4px;margin-top:8px}
+.csv-preview-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap;font-family:var(--mono)}
+.csv-preview-table th{background:var(--accent);color:#fff;padding:4px 10px;border:1px solid rgba(255,255,255,.2);font-size:10px;position:sticky;top:0;z-index:1}
+.csv-preview-table td{padding:3px 10px;border:1px solid var(--border);color:var(--text)}
+.csv-preview-table td.cpi-label{background:var(--surface2);color:var(--text3);font-family:var(--sans);font-size:10px}
+.csv-preview-table td.cpi-vt{background:var(--surface3);color:var(--text2);font-size:10px}
+.csv-preview-table td.cpi-ok{background:#f8fbff}
+.csv-preview-table td.cpi-warn{background:#fffbe0;color:var(--warn)}
+.csv-preview-table td.cpi-err{background:var(--red-bg);color:var(--red)}
+.csv-preview-table tr.cpi-row-warn td.cpi-label{background:var(--warn-bg);color:var(--warn)}
+.csv-preview-table tr.cpi-row-err  td.cpi-label{background:var(--red-bg);color:var(--red)}
+.import-summary{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-bottom:8px}
+.import-summary-item{padding:3px 10px;border-radius:3px;border:1px solid}
+.isi-ok  {background:var(--green-bg);border-color:var(--green-bdr);color:var(--green)}
+.isi-warn{background:var(--warn-bg);border-color:var(--warn-bdr);color:var(--warn)}
+.isi-err {background:var(--red-bg);border-color:var(--red-bdr);color:var(--red)}
+
+/* 編集input */
+.param-input{
+  font-family:var(--mono);font-size:11px;color:var(--text);
+  background:#fff;border:1px solid var(--border2);
+  padding:2px 5px;border-radius:2px;width:88px;text-align:right;
+  transition:border-color .12s;
+}
+.param-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(26,111,196,0.15)}
+/* スピンボタン非表示 */
+.param-input::-webkit-outer-spin-button,
+.param-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.param-input[type=number]{-moz-appearance:textfield}
+
+/* 行削除ボタン（ホバー表示） */
+.param-table tbody tr .row-del{
+  display:none;font-size:10px;padding:1px 6px;line-height:1.4;border-radius:2px;
+  cursor:pointer;background:var(--red-bg);border:1px solid var(--red-bdr);color:var(--red);
+  white-space:nowrap;
+}
+.param-table tbody tr:hover .row-del{display:inline-block}
+.row-del:hover{background:var(--red)!important;color:#fff!important}
+
+/* ── COMMENT SECTION ── */
+.cmt-section{padding:0 14px 12px}
+.cmt-title{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.5px;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--border);margin-top:4px}
+.cmt-list{display:flex;flex-direction:column;gap:2px}
+
+/* パス行 */
+.cmt-row{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:3px}
+.cmt-row:hover{background:var(--surface2)}
+.cmt-path-label{font-size:11px;color:var(--text2);font-weight:500;white-space:nowrap;flex-shrink:0}
+.cmt-copy{font-size:10px;padding:2px 8px;border-radius:3px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--text3);white-space:nowrap;flex-shrink:0;transition:all .12s}
+.cmt-copy:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.cmt-copy.copied{border-color:var(--green-bdr);color:var(--green);background:var(--green-bg)}
+.cmt-path-val{font-family:var(--mono);font-size:10px;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* テキスト行 */
+.cmt-text-body{font-size:11px;color:var(--text2);line-height:1.7;white-space:pre-wrap;flex:1;min-width:0;word-break:break-all}
+.cmt-text-hint{font-size:9px;color:var(--text3);opacity:0;transition:opacity .15s;flex-shrink:0;padding-top:2px}
+.cmt-row:hover .cmt-text-hint{opacity:1}
+
+/* 共通: 削除ボタン（ホバーで表示） */
+.cmt-del{font-size:10px;padding:1px 5px;border-radius:3px;cursor:pointer;
+  border:1px solid transparent;background:none;color:var(--text3);opacity:0;transition:all .12s;flex-shrink:0}
+.cmt-row:hover .cmt-del{opacity:1}
+.cmt-del:hover{border-color:var(--red-bdr);color:var(--red);background:var(--red-bg)}
+/* 編集ボタン（パス行ホバー） */
+.cmt-edit{font-size:10px;padding:1px 6px;border-radius:3px;cursor:pointer;
+  border:1px solid transparent;background:none;color:var(--text3);opacity:0;transition:all .12s;flex-shrink:0}
+.cmt-row:hover .cmt-edit{opacity:1}
+.cmt-edit:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* インライン編集 textarea */
+.cmt-inline-edit{
+  width:100%;font-size:11px;font-family:var(--sans);color:var(--text2);
+  line-height:1.7;padding:3px 8px;border:1px solid var(--accent);border-radius:3px;
+  background:#fff;resize:vertical;min-height:32px;outline:none;
+}
+
+/* 追加ボタン */
+.cmt-add-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;padding:3px 10px;border-radius:3px;cursor:pointer;
+  border:1px dashed var(--border2);background:var(--surface);color:var(--text3);
+  transition:all .12s;margin-top:6px;
+}
+.cmt-add-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* 追加/編集フォーム */
+.cmt-form{
+  margin-top:6px;padding:8px;border:1px solid var(--accent);border-radius:4px;
+  background:var(--accent-bg);display:flex;flex-direction:column;gap:6px;
+}
+.cmt-form-row{display:flex;align-items:center;gap:6px}
+.cmt-input{font-family:var(--sans);font-size:11px;padding:4px 8px;border:1px solid var(--border);
+  border-radius:3px;background:#fff;color:var(--text);outline:none}
+.cmt-input:focus{border-color:var(--accent)}
+.cmt-input-mono{font-family:var(--mono)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(2px)}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:360px;max-width:520px;width:92%;box-shadow:var(--shadow2)}
+.modal-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
+.form-group{margin-bottom:12px}
+.form-label{font-size:11px;color:var(--text3);display:block;margin-bottom:4px;font-weight:500}
+.form-input{width:100%;background:#fff;border:1px solid var(--border2);color:var(--text);font-family:var(--sans);font-size:12px;padding:7px 10px;border-radius:4px;transition:border-color .12s}
+.form-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(26,111,196,0.15)}
+textarea.form-input{resize:vertical;min-height:56px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* ── WELCOME ── */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;text-align:center;padding:40px}
+.welcome-logo{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--accent);letter-spacing:4px}
+
+/* ── NOTIFY ── */
+#notify{position:fixed;top:56px;right:16px;z-index:2000;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.notif{font-size:12px;padding:8px 14px;border-radius:4px;border:1px solid;animation:slideIn .2s ease;box-shadow:var(--shadow2)}
+.notif.ok{background:var(--green-bg);border-color:var(--green-bdr);color:var(--green)}
+.notif.err{background:var(--red-bg);border-color:var(--red-bdr);color:var(--red)}
+.notif.info{background:var(--surface);border-color:var(--border2);color:var(--text2)}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── STATUS BAR ── */
+.st-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.st-dot.ok{background:var(--green)}
+.st-sep{color:var(--border)}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:32px;font-size:12px;color:var(--text3)}
+
+/* ── コメント非表示モード ── */
+.hide-comments .comment-dot,
+.hide-comments .comment-add-btn,
+.hide-comments .comment-preview{display:none!important}
+
+/* ── VIEW TOGGLE (トップバー) ── */
+.view-toggle{display:inline-flex;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.view-toggle-btn{font-family:var(--sans);font-size:11px;padding:4px 12px;cursor:pointer;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:none;transition:all .15s;white-space:nowrap}
+.view-toggle-btn:not(:last-child){border-right:1px solid rgba(255,255,255,.25)}
+.view-toggle-btn.active{background:rgba(255,255,255,.3);color:#fff;font-weight:500}
+.view-toggle-btn:hover:not(.active){background:rgba(255,255,255,.2)}
+
+/* ── VT TABS (案E: value_type切り替えタブ) ── */
+.vt-tabs{display:flex;gap:0;padding:12px 14px 0}
+.vt-tab{padding:5px 16px;font-size:11px;cursor:pointer;border:1px solid var(--border);
+  border-bottom:none;border-radius:5px 5px 0 0;background:var(--surface2);color:var(--text3);
+  font-family:var(--sans);font-weight:500;transition:all .12s}
+.vt-tab:hover{color:var(--accent);background:var(--accent-bg)}
+.vt-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── 転置テーブル: パラメータ行ラベル ── */
+.param-table td.td-param-label{
+  text-align:left;font-family:var(--sans);font-size:10px;font-weight:500;
+  color:var(--text2);background:var(--surface2);min-width:130px;white-space:nowrap;
+}
+.param-table td.td-vt-label{
+  text-align:left;font-family:var(--sans);font-size:10px;font-weight:400;
+  color:var(--text3);background:var(--surface2);min-width:40px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="app-logo">PARAM//MGR</div>
+    <div class="top-tag">設定値管理システム</div>
+    <div class="top-tag" id="schema-status">スキーマ未読込</div>
+    <div class="topbar-right" id="topbar-actions">
+      <button class="btn-top" onclick="openLoadModal()">📂 ファイル読込</button>
+    </div>
+  </div>
+  <div id="body">
+    <div id="sidebar">
+      <div class="sb-label">機種 / 設計案</div>
+      <div id="tree"></div>
+      <div class="sb-add-btn" id="add-vehicle-btn" style="display:none" onclick="openAddVehicleModal()">＋ 機種を追加</div>
+    </div>
+    <div id="main">
+      <div class="welcome" id="welcome-screen">
+        <div class="welcome-logo">PARAM//MGR</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px">MASS PROPERTIES MANAGEMENT SYSTEM</div>
+        <div id="resume-area"></div>
+        <div style="font-size:12px;color:var(--text2);max-width:340px;line-height:1.9">schema.json と data.json を読み込んで開始してください</div>
+        <button class="btn btn-accent" onclick="openLoadModal()" style="font-size:13px;padding:10px 24px;margin-top:8px">📂 ファイルを読み込む</button>
+        <div style="font-size:10px;color:var(--text3);font-family:var(--mono)">schema.json と data.json を同時選択してください</div>
+      </div>
+      <div id="content-screen" style="display:none"></div>
+    </div>
+  </div>
+  <div id="statusbar">
+    <div class="st-dot" id="st-dot"></div>
+    <span id="st-file">ファイル未読込</span>
+    <span class="st-sep">|</span>
+    <span id="st-selection">—</span>
+    <span class="st-sep">|</span>
+    <span id="st-dirty">変更なし</span>
+    <span style="margin-left:auto">PARAM//MGR v2.0</span>
+  </div>
+</div>
+<div id="notify"></div>
+<div id="modal-container"></div>
+<input type="file" id="file-input" multiple accept=".json" style="display:none" onchange="handleFileInput(event)">
+<input type="file" id="csv-import-input" accept=".csv" style="display:none" onchange="handleCSVImportInput(event)">
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE — アプリケーション状態（グローバル）
+// ═══════════════════════════════════════════
+const S = {
+  schema: null,               // schema.json の内容
+  data: null,                 // data.json の内容
+  schemaHandle: null,         // File System Access API のスキーマハンドル
+  dataHandle:   null,         // File System Access API のデータハンドル
+  dataFileName: 'data.json',  // 表示用ファイル名
+  selectedVehicleId: null,    // 選択中の機種ID
+  selectedCaseId: null,       // 選択中の設計案ID
+  openVersions: new Set(),    // 展開中のバージョンインデックス
+  editVersionIdx: null,       // 編集モード中のバージョンインデックス（null=非編集）
+  editingVerMeta: null,       // 日付・メモ編集中のバージョンインデックス
+  editingSrc: null,           // コメント編集中の {vi, fi}
+  dirty: false,               // 未保存の変更があるか
+  expandedVehicles: new Set(),// サイドバーで展開中の機種ID
+  diffBase: {},               // {verIdx: baseVerIdx} 各バージョンの差分比較基準
+  tableView: 'C',             // テーブルレイアウト: 'C'=転置+VT行, 'E'=転置+VTタブ
+  activeVtTab: {},            // {verIdx: vtId} 案Eでの表示中 value_type（省略時は先頭）
+  showComments: true,         // セルコメント表示/非表示
+};
+
+// ═══════════════════════════════════════════
+//  INDEXEDDB — ファイルハンドル永続化
+// ═══════════════════════════════════════════
+const DB_NAME = 'param_mgr', DB_STORE = 'handles', DB_VER = 1;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(DB_STORE);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = e => rej(e.target.error);
+  });
+}
+async function dbPut(key, val){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).put(val, key);
+    tx.oncomplete = ()=>res(); tx.onerror = e=>rej(e.target.error);
+  });
+}
+async function dbGet(key){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const req = db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(key);
+    req.onsuccess = e=>res(e.target.result); req.onerror = e=>rej(e.target.error);
+  });
+}
+async function dbDel(key){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(DB_STORE,'readwrite');
+    tx.objectStore(DB_STORE).delete(key);
+    tx.oncomplete=()=>res(); tx.onerror=e=>rej(e.target.error);
+  });
+}
+
+// ハンドルを IndexedDB に保存
+async function saveHandles(sh, dh){
+  try{ await dbPut('schemaHandle', sh); await dbPut('dataHandle', dh); }
+  catch(e){ /* 保存失敗は無視 */ }
+}
+
+// 起動時: 保存済みハンドルがあれば「前回のファイルを再開」ボタンを表示
+async function initResumeButton(){
+  if(!window.showOpenFilePicker) return; // API非対応ブラウザはスキップ
+  try{
+    const sh = await dbGet('schemaHandle');
+    const dh = await dbGet('dataHandle');
+    if(!sh || !dh) return;
+    // ハンドルが存在する場合のみボタン表示
+    const area = document.getElementById('resume-area');
+    if(!area) return;
+    area.innerHTML = `
+      <div style="border:1px solid var(--green-bdr);border-radius:6px;padding:12px 20px;background:var(--green-bg);display:flex;flex-direction:column;gap:6px;align-items:center;margin-bottom:4px">
+        <div style="font-size:11px;color:var(--green);font-weight:500">前回のファイルが見つかりました</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text2)">${dh.name}</div>
+        <button class="btn btn-green" onclick="resumeLastFiles()" style="font-size:13px;padding:8px 22px">▶ 前回のファイルを再開</button>
+      </div>`;
+  }catch(e){ /* DBエラーは無視 */ }
+}
+
+// 前回ファイルを再開
+async function resumeLastFiles(){
+  try{
+    const sh = await dbGet('schemaHandle');
+    const dh = await dbGet('dataHandle');
+    if(!sh || !dh){ notify('保存済みファイルが見つかりません','err'); return; }
+
+    // 権限確認（ユーザー操作起点なのでここで requestPermission 可能）
+    const permS = await sh.requestPermission({mode:'readwrite'});
+    const permD = await dh.requestPermission({mode:'readwrite'});
+    if(permS==='denied' || permD==='denied'){
+      notify('ファイルへのアクセスが拒否されました','err'); return;
+    }
+
+    S.schemaHandle = sh; S.dataHandle = dh; S.dataFileName = dh.name;
+    const schemaFile = await sh.getFile();
+    const dataFile   = await dh.getFile();
+    S.schema = JSON.parse(await schemaFile.text());
+    S.data   = JSON.parse(await dataFile.text());
+    migrateData(); onDataLoaded();
+    notify('前回のファイルを再開しました（上書き保存対応）','ok');
+  }catch(e){
+    if(e.name!=='AbortError') notify('再開失敗: '+e.message,'err');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  FILE I/O
+// ═══════════════════════════════════════════
+async function openLoadModal(){
+  // File System Access API対応ブラウザ（Chrome/Edge）
+  if(window.showOpenFilePicker){
+    try{
+      const handles = await window.showOpenFilePicker({
+        multiple: true,
+        types:[{description:'JSON Files',accept:{'application/json':['.json']}}]
+      });
+      const sf = handles.find(h=>h.name==='schema.json');
+      const df = handles.find(h=>h.name==='data.json');
+      if(!sf){ notify('schema.json を選択してください','err'); return; }
+      if(!df){ notify('data.json を選択してください','err'); return; }
+      S.schemaHandle = sf; S.dataHandle = df; S.dataFileName = df.name;
+      await saveHandles(sf, df);  // IndexedDB に保存
+      const schemaFile = await sf.getFile();
+      const dataFile   = await df.getFile();
+      S.schema = JSON.parse(await schemaFile.text());
+      S.data   = JSON.parse(await dataFile.text());
+      migrateData(); onDataLoaded();
+      notify('ファイルを読み込みました（上書き保存対応）','ok');
+    }catch(e){
+      if(e.name!=='AbortError') notify('読込エラー: '+e.message,'err');
+    }
+  } else {
+    // フォールバック: 通常のfile input
+    document.getElementById('file-input').value='';
+    document.getElementById('file-input').click();
+  }
+}
+
+async function handleFileInput(e){
+  const files = Array.from(e.target.files);
+  const sf = files.find(f=>f.name==='schema.json');
+  const df = files.find(f=>f.name==='data.json');
+  if(!sf){ notify('schema.json が見つかりません','err'); return; }
+  if(!df){ notify('data.json が見つかりません','err'); return; }
+  try{
+    S.schemaHandle = null; S.dataHandle = null;
+    S.dataFileName = df.name;
+    S.schema = JSON.parse(await sf.text());
+    S.data   = JSON.parse(await df.text());
+    migrateData();
+    onDataLoaded();
+    notify('ファイルを読み込みました（保存はダウンロード方式）','info');
+  }catch(err){ notify('JSONパースエラー: '+err.message,'err'); }
+}
+
+/** データ読込後の正規化（必須フィールドの初期化） */
+function migrateData(){
+  S.data.vehicles.forEach(v => v.design_cases.forEach(dc => dc.versions.forEach(ver => {
+    if(!ver.source_folders) ver.source_folders = [];
+    if(!ver.cell_comments)  ver.cell_comments  = {};
+  })));
+}
+
+async function saveData(){
+  if(!S.data) return;
+  if(!confirm('data.json を上書き保存しますか？')) return;
+  const json = JSON.stringify(S.data, null, 2);
+  if(S.dataHandle){
+    try{
+      const writable = await S.dataHandle.createWritable();
+      await writable.write(json);
+      await writable.close();
+      clearDirty();
+      notify('上書き保存しました: '+S.dataHandle.name,'ok');
+      return;
+    }catch(e){ notify('上書き保存失敗: '+e.message+' → ダウンロードで保存します','err'); }
+  }
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='data.json'; a.click();
+  clearDirty(); notify('data.json をダウンロードしました','ok');
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+function onDataLoaded(){
+  document.getElementById('welcome-screen').style.display='none';
+  document.getElementById('content-screen').style.display='block';
+  document.getElementById('add-vehicle-btn').style.display='';
+  document.getElementById('schema-status').textContent=`スキーマ v${S.schema._version||'1.0'}`;
+  const saveLabel = S.dataHandle ? '💾 上書き保存' : '💾 保存(DL)';
+  document.getElementById('topbar-actions').innerHTML=`
+    <div class="view-toggle">
+      <button class="view-toggle-btn ${S.tableView==='C'?'active':''}" onclick="setTableView('C')">一覧</button>
+      <button class="view-toggle-btn ${S.tableView==='E'?'active':''}" onclick="setTableView('E')">タブ</button>
+    </div>
+    <button class="btn-top ${S.showComments?'':'btn-top-off'}" onclick="toggleComments()" id="btn-comments" title="コメント表示切替">💬</button>
+    <button class="btn-top" onclick="openLoadModal()">📂 再読込</button>
+    <button class="btn-top" onclick="openSigfigModal()">⚙ 桁数設定</button>
+    <button class="btn-top" onclick="openCSVImportFromTopbar()">📥 CSV読込</button>
+    <button class="btn-top" onclick="exportJSON()">JSON出力</button>
+    <button class="btn-top" onclick="saveData()" id="btn-save">${saveLabel}</button>`;
+  if(S.data.vehicles.length>0){
+    const v=S.data.vehicles[0];
+    S.selectedVehicleId=v.id; S.expandedVehicles.add(v.id);
+    if(v.design_cases.length>0){ S.selectedCaseId=v.design_cases[0].id; S.openVersions.add(0); }
+  }
+  renderAll();
+}
+function renderAll(){ renderSidebar(); renderMain(); updateStatusBar(); }
+
+// ═══════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════
+function renderSidebar(){
+  const tree=document.getElementById('tree');
+  if(!S.data){ tree.innerHTML=''; return; }
+  tree.innerHTML=S.data.vehicles.map(v=>{
+    const exp=S.expandedVehicles.has(v.id);
+    const cases=v.design_cases.map(dc=>`
+      <div class="tree-node case ${S.selectedVehicleId===v.id&&S.selectedCaseId===dc.id?'active':''}"
+           onclick="selectCase('${v.id}','${dc.id}')">
+        <span style="font-size:9px;color:var(--text3)">◦</span>${esc(dc.name)}
+        <span class="badge">${dc.versions.length}v</span>
+        <button class="tree-del" onclick="event.stopPropagation();deleteCase('${v.id}','${dc.id}')">削除</button>
+      </div>`).join('');
+    return `
+      <div class="tree-node vehicle" onclick="toggleVehicle('${v.id}')">
+        <span class="tree-chevron ${exp?'open':''}">▶</span>${esc(v.name)}
+        <span class="badge">${v.design_cases.length}案</span>
+        <button class="tree-del" onclick="event.stopPropagation();deleteVehicle('${v.id}')">削除</button>
+      </div>
+      <div style="display:${exp?'block':'none'}">
+        ${cases}
+        <div class="sb-add-btn" style="margin:2px 14px 2px 24px;font-size:10px" onclick="openAddCaseModal('${v.id}')">＋ 案を追加</div>
+      </div>`;
+  }).join('');
+}
+function toggleVehicle(vid){ S.expandedVehicles.has(vid)?S.expandedVehicles.delete(vid):S.expandedVehicles.add(vid); renderSidebar(); }
+function selectCase(vid,cid){
+  // dirty チェックは beforeunload に移したので、ここでは確認しない
+  S.selectedVehicleId=vid; S.selectedCaseId=cid;
+  S.openVersions=new Set([0]); S.editVersionIdx=null;
+  renderAll();
+}
+function deleteVehicle(vid){
+  const v=S.data.vehicles.find(v=>v.id===vid);
+  if(!confirm(`機種「${v.name}」を削除しますか？\n配下の全設計案・全バージョンが失われます。`)) return;
+  S.data.vehicles=S.data.vehicles.filter(v=>v.id!==vid);
+  if(S.selectedVehicleId===vid){ S.selectedVehicleId=null; S.selectedCaseId=null; }
+  S.expandedVehicles.delete(vid);
+  setDirty(); renderAll();
+  notify(`機種「${v.name}」を削除しました`,'info');
+}
+function deleteCase(vid,cid){
+  const v=S.data.vehicles.find(v=>v.id===vid);
+  const dc=v.design_cases.find(dc=>dc.id===cid);
+  if(!confirm(`設計案「${dc.name}」を削除しますか？\n全バージョンのデータが失われます。`)) return;
+  v.design_cases=v.design_cases.filter(dc=>dc.id!==cid);
+  if(S.selectedCaseId===cid){ S.selectedCaseId=v.design_cases[0]?.id||null; S.openVersions=new Set([0]); }
+  setDirty(); renderAll();
+  notify(`設計案「${dc.name}」を削除しました`,'info');
+}
+
+// ═══════════════════════════════════════════
+//  HELPERS — データアクセサ・ユーティリティ
+// ═══════════════════════════════════════════
+
+/** 選択中の機種オブジェクトを返す */
+function getVehicle(){ return S.data?.vehicles.find(v => v.id === S.selectedVehicleId); }
+
+/** 選択中の設計案オブジェクトを返す */
+function getCase(){ return getVehicle()?.design_cases.find(dc => dc.id === S.selectedCaseId); }
+
+/** 指定インデックスのバージョンを返す */
+function getVersion(i){ const dc = getCase(); return dc?.versions[i] || null; }
+
+/** 機種IDに対応するパラメータ定義を返す（base + extensions） */
+function getParams(vid){ return [...(S.schema.base_params || []), ...(S.schema.extensions?.[vid] || [])]; }
+
+/**
+ * パラメータ固有の value_types を返す。
+ * 優先順位: param.value_types > schema.value_types > デフォルト[全備,空虚]
+ */
+function getValueTypesForParam(paramId){
+  const allParams = [...(S.schema.base_params || []), ...Object.values(S.schema.extensions || {}).flat()];
+  const p = allParams.find(x => x.id === paramId);
+  if(p?.value_types?.length) return p.value_types;
+  return S.schema?.value_types || [{id:'loaded', label:'全備'}, {id:'empty', label:'空虚'}];
+}
+
+/** HTML エスケープ */
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════════════
+//  MAIN RENDER
+// ═══════════════════════════════════════════
+function renderMain(){
+  const screen=document.getElementById('content-screen');
+  if(!S.selectedCaseId){
+    screen.innerHTML=`<div class="empty-state" style="margin-top:80px">← 左ツリーから設計案を選択してください</div>`;
+    return;
+  }
+  const vehicle=getVehicle(), dc=getCase(), params=getParams(vehicle.id);
+  screen.innerHTML=`
+    <div class="breadcrumb">
+      <span>${esc(vehicle.name)}</span><span class="sep">›</span>
+      <span class="cur">${esc(dc.name)}</span>
+      <button class="breadcrumb-edit-btn" onclick="openEditCaseNameModal()" title="案名称を編集">✎</button>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-sm btn-accent" onclick="openAddVersionModal()">＋ バージョン追加</button>
+      <button class="btn btn-sm" onclick="expandAll()">すべて展開</button>
+      <button class="btn btn-sm" onclick="collapseAll()">すべて閉じる</button>
+      <div class="page-actions-right">
+        <button class="btn btn-sm" onclick="openAddConfigModal()">＋ 形態追加</button>
+      </div>
+    </div>
+    <div class="ver-accordion" id="accordion">
+      ${dc.versions.length
+        ? dc.versions.map((ver,i)=>renderVersionPanel(ver,i,params)).join('')
+        : '<div class="empty-state">バージョンがありません。「＋ バージョン追加」から追加してください</div>'}
+    </div>`;
+}
+
+// ── VERSION PANEL ──
+function renderVersionPanel(ver, i, params){
+  const isOpen    = S.openVersions.has(i);
+  const isEdit    = S.editVersionIdx===i;
+  const isMetaEdit= S.editingVerMeta===i;
+  const isLatest  = i===0;
+  const dc        = getCase();
+
+  // 差分比較基準: デフォルト = i+1（1つ前のバージョン）
+  const baseDefault = (i+1 < dc.versions.length) ? i+1 : null;
+  const baseIdx = (S.diffBase[i] !== undefined) ? S.diffBase[i] : baseDefault;
+  const baseVer = (baseIdx !== null) ? dc.versions[baseIdx] : null;
+
+  // 差分計算
+  const diff = baseVer ? computeDiff(ver, baseVer, params) : null;
+  const diffCount = diff ? diff.changedCells : 0;
+  const addedCount = diff ? diff.addedItems.length : 0;
+  const removedCount = diff ? diff.removedItems.length : 0;
+  const totalChanges = diffCount + addedCount + removedCount;
+
+  // 比較基準セレクタの選択肢
+  const baseOptions = dc.versions.map((v,vi)=>{
+    if(vi===i) return '';
+    return `<option value="${vi}" ${baseIdx===vi?'selected':''}>${esc(v.date)}${v.memo?' — '+esc(v.memo):''}</option>`;
+  }).join('');
+
+  // 差分バッジ + 比較基準セレクタ（展開時のみ）
+  const diffArea = isOpen && baseVer !== undefined ? `
+    <select class="diff-base-sel" onchange="setDiffBase(${i},this.value)" onclick="event.stopPropagation()" title="比較基準バージョン">
+      <option value="none" ${baseIdx===null?'selected':''}>比較なし</option>
+      ${baseOptions}
+    </select>
+    ${totalChanges>0 ? `<span class="diff-badge" title="変更件数">Δ ${totalChanges}件</span>` : ''}` : '';
+
+  const hdrRight = isOpen ? `
+    <div class="ver-hdr-actions" onclick="event.stopPropagation()">
+      ${diffArea}
+      <button class="btn btn-xs" onclick="exportVersionCSV(${i})">CSV出力</button>
+      ${isEdit
+        ? `<button class="btn btn-xs btn-warn" onclick="cancelEdit()">キャンセル</button>
+           <button class="btn btn-xs btn-green" onclick="confirmEdit()">✓ 確定</button>`
+        : `<button class="btn btn-xs" onclick="enterEdit(${i})">✎ 編集</button>
+           <button class="btn btn-xs btn-danger" onclick="deleteVersion(${i})">削除</button>`}
+    </div>` : '';
+
+  // ヘッダー内の日付・メモ部分（通常表示 or インライン編集）
+  const metaArea = isMetaEdit ? `
+    <div class="ver-meta-edit" onclick="event.stopPropagation()">
+      <input class="ver-meta-input date-input" id="vmeta-date-${i}" type="date" value="${esc(ver.date)}">
+      <input class="ver-meta-input memo-input" id="vmeta-memo-${i}" type="text"
+        value="${esc(ver.memo||'')}" placeholder="更新メモ">
+      <button class="btn btn-xs btn-green" onclick="saveVerMeta(${i})">✓</button>
+      <button class="btn btn-xs"           onclick="cancelVerMeta()">✕</button>
+    </div>` : `
+    <div class="ver-hdr-main">
+      <span class="ver-date">${esc(ver.date)}</span>
+      ${isLatest?'<span class="ver-badge-latest">LATEST</span>':''}
+      <span class="ver-memo">${esc(ver.memo||'（メモなし）')}</span>
+      <span class="ver-meta">${ver.configurations?.length||0}形態 / コメント${ver.source_folders?.length||0}件</span>
+      ${isOpen ? `<button class="breadcrumb-edit-btn" onclick="event.stopPropagation();startVerMeta(${i})" title="日付・メモを編集" style="margin-left:2px">✎</button>` : ''}
+    </div>`;
+
+  const body = isOpen ? `
+    <div class="ver-panel-body">
+      ${diff && totalChanges>0 ? `<div class="diff-legend">
+        <span style="color:var(--text2);font-weight:500">vs ${esc(baseVer.date)}</span>
+        <span class="diff-legend-item"><span class="diff-swatch" style="background:#fffbe0;border-color:#c9a800"></span>値変更 ${diffCount}件</span>
+        ${addedCount>0?`<span class="diff-legend-item"><span class="diff-swatch" style="background:#edfff4;border-color:#2ab55e"></span>追加 ${addedCount}件</span>`:''}
+        ${removedCount>0?`<span class="diff-legend-item"><span class="diff-swatch" style="background:#fff0f0;border-color:#e05050"></span>削除 ${removedCount}件</span>`:''}
+      </div>` : ''}
+      ${isEdit ? `<div class="ver-edit-bar"><span class="ver-edit-bar-label">✎ EDIT MODE</span><span style="margin-left:auto;font-size:10px;color:var(--warn)">編集後「✓ 確定」→ トップバーの保存ボタンでファイルに書き込みます</span></div>` : ''}
+      ${renderParamTable(ver, i, params, isEdit, diff)}
+      ${renderSourceSection(ver, i, isEdit)}
+    </div>` : '';
+
+  return `
+    <div class="ver-panel ${isOpen?'open':''}" id="ver-panel-${i}">
+      <div class="ver-panel-hdr" onclick="${isMetaEdit?'':  `toggleVersion(${i})`}">
+        <span class="ver-expand-icon">▶</span>
+        ${metaArea}
+        ${hdrRight}
+      </div>
+      ${body}
+    </div>`;
+}
+
+// ── PARAM TABLE ──
+// 転置レイアウト: パラメータが行、形態が列。
+// 案C = value_type を行に展開（全備/空虚を同時表示）
+// 案E = value_type をタブ切り替え（1つだけ表示）
+
+/** value_type グループ内位置ごとの背景色（データセル用） */
+const VT_BG = ['#f8fbff','#fafafa','#edfff6','#fff8f0','#f8f0ff','#f0fff8'];
+
+/** テーブルビュー切り替え */
+function setTableView(view){
+  S.tableView = view;
+  updateToggleButtons();
+  renderMain();
+}
+
+/** 案E: VTタブ切り替え */
+function switchVtTab(vi, vtId){
+  S.activeVtTab[vi] = vtId;
+  renderMain();
+}
+
+/** コメント表示/非表示切り替え */
+function toggleComments(){
+  S.showComments = !S.showComments;
+  updateToggleButtons();
+  renderMain();
+}
+
+/** トグルボタンの active 状態を同期 */
+function updateToggleButtons(){
+  document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+    const t = btn.textContent.trim();
+    if(t === '一覧')     btn.classList.toggle('active', S.tableView === 'C');
+    else if(t === 'タブ') btn.classList.toggle('active', S.tableView === 'E');
+  });
+  const cb = document.getElementById('btn-comments');
+  if(cb) cb.classList.toggle('btn-top-off', !S.showComments);
+}
+
+/**
+ * 共通セル HTML を生成する（表示/編集モード兼用）。
+ * 全ビューで同一の data 属性を出力するため onInput/comment が共通で動作する。
+ */
+function renderCell(ver, vi, item, vt, vtIdx, p, isEdit, diff, isRemoved){
+  const v  = item[vt.id]?.[p.id];
+  const bg = VT_BG[vtIdx] || '#fff';
+
+  // 差分
+  const cellDiff  = diff?.cells?.[item.id]?.[vt.id]?.[p.id];
+  const diffClass = cellDiff ? 'td-diff-changed' : '';
+
+  // コメント
+  const comment    = ver.cell_comments?.[item.id]?.[vt.id]?.[p.id] || '';
+  const hasComment = comment.length > 0;
+  const cbArgs     = `${vi},'${item.id}','${vt.id}','${p.id}'`;
+  const commentBtn = hasComment
+    ? `<span class="comment-dot" onclick="event.stopPropagation();openCommentModal(${cbArgs})" title="${esc(comment)}"></span>`
+    : `<button class="comment-add-btn" onclick="event.stopPropagation();openCommentModal(${cbArgs})">💬</button>`;
+  const commentPreview = hasComment
+    ? `<span class="comment-preview" onclick="event.stopPropagation();openCommentModal(${cbArgs})" title="${esc(comment)}">${esc(comment)}</span>` : '';
+
+  // 編集モード
+  if(isEdit && !isRemoved){
+    return `<td class="${diffClass}" style="background:${bg}">` +
+      `<div class="cell-wrap"><input class="param-input" type="number" step="any"` +
+      ` data-vi="${vi}" data-id="${item.id}" data-mode="${vt.id}" data-param="${p.id}"` +
+      ` value="${v ?? ''}" placeholder="—" oninput="onInput(this)">` +
+      commentBtn + `</div>` + commentPreview + `</td>`;
+  }
+
+  // 表示モード: 差分があれば「旧値 → 現在値」を1行で表示
+  const fmt = val => (val === null || val === undefined)
+    ? '<span class="null-val">—</span>' : val;
+  const valHtml = (cellDiff && !isRemoved)
+    ? `<span class="diff-delta">${cellDiff.from === null ? '(新規)' : cellDiff.from} →</span> ${fmt(v)}`
+    : `${fmt(v)}`;
+  return `<td class="${diffClass}" style="background:${bg}">` +
+    `<div class="cell-wrap"><span style="flex:1;text-align:right">${valHtml}</span>${commentBtn}</div>` +
+    commentPreview + `</td>`;
+}
+
+/**
+ * パラメータテーブル HTML を生成（ビューに応じてディスパッチ）
+ */
+function renderParamTable(ver, vi, params, isEdit, diff){
+  const cfgs = ver.configurations || [];
+  const removedCfgs = diff?.removedItems || [];
+  if(!cfgs.length && !removedCfgs.length)
+    return `<div class="empty-state">形態がありません</div>`;
+
+  const hideClass = S.showComments ? '' : ' hide-comments';
+  const inner = S.tableView === 'E'
+    ? renderTableE(ver, vi, params, isEdit, diff, cfgs, removedCfgs)
+    : renderTableC(ver, vi, params, isEdit, diff, cfgs, removedCfgs);
+  return `<div class="${hideClass}">${inner}</div>`;
+}
+
+/**
+ * 案C: 転置テーブル + value_type を行に展開
+ * 行 = パラメータ × value_type、列 = 形態
+ */
+function renderTableC(ver, vi, params, isEdit, diff, cfgs, removedCfgs){
+  const allCfgs = [...cfgs, ...removedCfgs.map(x => x.item)];
+  const paramVts = params.map(p => ({ p, vts: getValueTypesForParam(p.id) }));
+
+  // ── ヘッダ: 形態名 ──
+  const cfgHeaders = allCfgs.map(item => {
+    const isRemoved = removedCfgs.some(x => x.item.id === item.id);
+    const isAdded   = diff?.addedItems.some(x => x.item.id === item.id);
+    const cls = isRemoved ? 'opacity:.5' : '';
+    const tag = isRemoved ? ' <span style="font-size:8px">削除済</span>'
+              : isAdded   ? ' <span style="font-size:8px">追加</span>' : '';
+    const del = isEdit && !isRemoved
+      ? `<br><button class="row-del" style="font-size:9px;margin-top:2px" onclick="deleteItem(${vi},'${item.id}')">削除</button>` : '';
+    return `<th class="th-param" style="${cls}">${esc(item.name)}${tag}${del}</th>`;
+  }).join('');
+
+  // ── データ行: パラメータ × value_type ──
+  const bodyRows = [];
+  paramVts.forEach(({p, vts}) => {
+    vts.forEach((vt, vtIdx) => {
+      const isFirstVt = vtIdx === 0;
+      const rowspan = isFirstVt ? ` rowspan="${vts.length}"` : '';
+      const paramTd = isFirstVt
+        ? `<td class="td-param-label"${rowspan} style="${vts.length>1?'border-bottom:2px solid var(--border)':''}">${esc(p.label)}<br><span style="font-size:9px;color:var(--text3)">[${esc(p.unit)}]</span></td>`
+        : '';
+      const vtTd = `<td class="td-vt-label" style="${vtIdx===vts.length-1?'border-bottom:2px solid var(--border)':''}">${esc(vt.label)}</td>`;
+
+      const cells = allCfgs.map(item => {
+        const isRemoved = removedCfgs.some(x => x.item.id === item.id);
+        return renderCell(ver, vi, item, vt, vtIdx, p, isEdit, diff, isRemoved);
+      }).join('');
+
+      bodyRows.push(`<tr>${paramTd}${vtTd}${cells}</tr>`);
+    });
+  });
+
+  return `
+    <div class="param-table-wrap">
+      <table class="param-table">
+        <thead>
+          <tr>
+            <th class="th-param th-name-col">パラメータ</th>
+            <th class="th-param th-name-col" style="min-width:40px">　</th>
+            ${cfgHeaders}
+          </tr>
+        </thead>
+        <tbody>${bodyRows.join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+/**
+ * 案E: 転置テーブル + value_type タブ切り替え
+ * 行 = パラメータ、列 = 形態、タブで value_type を切替
+ */
+function renderTableE(ver, vi, params, isEdit, diff, cfgs, removedCfgs){
+  const allCfgs = [...cfgs, ...removedCfgs.map(x => x.item)];
+
+  // 全パラメータの value_types を統合（ユニーク化）
+  const allVts = [];
+  const vtIdSet = new Set();
+  params.forEach(p => {
+    getValueTypesForParam(p.id).forEach(vt => {
+      if(!vtIdSet.has(vt.id)){ vtIdSet.add(vt.id); allVts.push(vt); }
+    });
+  });
+
+  // アクティブ VT の決定
+  const activeVtId = S.activeVtTab[vi] || allVts[0]?.id || 'loaded';
+  const activeVtIdx = allVts.findIndex(v => v.id === activeVtId);
+
+  // ── VT タブ ──
+  const tabs = allVts.map(vt =>
+    `<div class="vt-tab ${vt.id===activeVtId?'active':''}" onclick="switchVtTab(${vi},'${vt.id}')">${esc(vt.label)}</div>`
+  ).join('');
+
+  // ── ヘッダ: 形態名 ──
+  const cfgHeaders = allCfgs.map(item => {
+    const isRemoved = removedCfgs.some(x => x.item.id === item.id);
+    const isAdded   = diff?.addedItems.some(x => x.item.id === item.id);
+    const cls = isRemoved ? 'opacity:.5' : '';
+    const tag = isRemoved ? ' <span style="font-size:8px">削除済</span>'
+              : isAdded   ? ' <span style="font-size:8px">追加</span>' : '';
+    const del = isEdit && !isRemoved
+      ? `<br><button class="row-del" style="font-size:9px;margin-top:2px" onclick="deleteItem(${vi},'${item.id}')">削除</button>` : '';
+    return `<th class="th-param" style="${cls}">${esc(item.name)}${tag}${del}</th>`;
+  }).join('');
+
+  // ── データ行: パラメータごとに1行 ──
+  const bodyRows = params.map(p => {
+    const vts = getValueTypesForParam(p.id);
+    const vt  = vts.find(v => v.id === activeVtId);
+    if(!vt) return ''; // このパラメータにはアクティブVTが存在しない
+
+    const vtIdx = activeVtIdx >= 0 ? activeVtIdx : 0;
+    const cells = allCfgs.map(item => {
+      const isRemoved = removedCfgs.some(x => x.item.id === item.id);
+      return renderCell(ver, vi, item, vt, vtIdx, p, isEdit, diff, isRemoved);
+    }).join('');
+
+    return `<tr>
+      <td class="td-param-label">${esc(p.label)}<br><span style="font-size:9px;color:var(--text3)">[${esc(p.unit)}]</span></td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="vt-tabs">${tabs}</div>
+    <div class="param-table-wrap" style="padding-top:0">
+      <table class="param-table" style="border-top:none">
+        <thead>
+          <tr>
+            <th class="th-param th-name-col">パラメータ</th>
+            ${cfgHeaders}
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ── SOURCE SECTION ──
+// ── COMMENT SECTION ──
+// 編集モード外でも追加・削除・編集が常時可能。
+// テキスト: ダブルクリックでインライン編集
+// パス: ✎ ボタンでフォーム編集
+
+function renderSourceSection(ver, vi, isEdit){
+  const items = ver.source_folders || [];
+  const rows = items.map((f, fi) => {
+    const isPath = (f.type || 'path') === 'path';
+    const isEditing = (S.editingSrc && S.editingSrc.vi === vi && S.editingSrc.fi === fi);
+
+    // ── パス: 編集フォーム ──
+    if(isEditing && isPath){
+      return `
+        <div class="cmt-form" style="margin-top:0">
+          <div class="cmt-form-row">
+            <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;flex-shrink:0">
+              <input type="checkbox" id="edit-src-ispath-${vi}-${fi}" checked
+                onchange="changeEditSrcType(${vi},${fi},this.checked?'path':'text')"> パス
+            </label>
+            <input class="cmt-input" id="edit-src-memo-${vi}-${fi}" value="${esc(f.memo)}"
+              placeholder="ラベル" style="width:100px">
+            <span style="flex:1"></span>
+            <button class="btn btn-xs" onclick="cancelEditSrc()">キャンセル</button>
+            <button class="btn btn-xs btn-green" onclick="saveEditSrc(${vi},${fi})">✓ 確定</button>
+          </div>
+          <input class="cmt-input cmt-input-mono" id="edit-src-path-${vi}-${fi}"
+            value="${esc(f.path)}" placeholder="\\\\server\\..." style="width:100%">
+        </div>`;
+    }
+
+    // ── テキスト: インライン編集中 ──
+    if(isEditing && !isPath){
+      return `
+        <div style="display:flex;flex-direction:column;gap:4px;padding:0 8px">
+          <div class="cmt-form-row">
+            <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;flex-shrink:0">
+              <input type="checkbox" id="edit-src-ispath-${vi}-${fi}"
+                onchange="changeEditSrcType(${vi},${fi},this.checked?'path':'text')"> パス
+            </label>
+          </div>
+          <textarea class="cmt-inline-edit" id="edit-src-path-${vi}-${fi}">${esc(f.path)}</textarea>
+          <div style="display:flex;gap:4px;justify-content:flex-end">
+            <button class="btn btn-xs" onclick="cancelEditSrc()">キャンセル</button>
+            <button class="btn btn-xs btn-green" onclick="saveEditSrc(${vi},${fi})">✓ 確定</button>
+          </div>
+        </div>`;
+    }
+
+    // ── パス: 表示 ──
+    if(isPath){
+      return `
+        <div class="cmt-row">
+          ${f.memo ? `<span class="cmt-path-label">${esc(f.memo)}</span>` : ''}
+          <button class="cmt-copy" onclick="copyPath(this,'${esc(f.path).replace(/'/g,"\\'")}')">コピー</button>
+          <span class="cmt-path-val" title="${esc(f.path)}">${esc(f.path)}</span>
+          <button class="cmt-edit" onclick="startEditSrc(${vi},${fi})" title="編集">✎</button>
+          <button class="cmt-del" onclick="deleteSrc(${vi},${fi})" title="削除">✕</button>
+        </div>`;
+    }
+
+    // ── テキスト: 表示（ダブルクリックで編集） ──
+    return `
+      <div class="cmt-row" style="align-items:flex-start" ondblclick="startEditSrc(${vi},${fi})">
+        <span class="cmt-text-body">${esc(f.path).replace(/\n/g,'<br>')}</span>
+        <span class="cmt-text-hint">ダブルクリックで編集</span>
+        <button class="cmt-del" onclick="event.stopPropagation();deleteSrc(${vi},${fi})" title="削除">✕</button>
+      </div>`;
+  }).join('');
+
+  // ── ＋追加ボタン（常時表示） ──
+  const addFormId = `cmt-add-${vi}`;
+  const addArea = `
+    <button class="cmt-add-btn" id="${addFormId}-btn" onclick="toggleAddForm(${vi})">＋ 追加</button>
+    <div id="${addFormId}" style="display:none"></div>`;
+
+  return `
+    <div class="cmt-section">
+      <div class="cmt-title">💬 コメント</div>
+      <div class="cmt-list">
+        ${rows || '<div style="font-size:11px;color:var(--text3);padding:4px 0">登録なし</div>'}
+      </div>
+      ${addArea}
+    </div>`;
+}
+
+/** ＋追加フォームの展開/非表示 */
+function toggleAddForm(vi){
+  const form = document.getElementById(`cmt-add-${vi}`);
+  const btn  = document.getElementById(`cmt-add-${vi}-btn`);
+  if(!form) return;
+  if(form.style.display === 'none'){
+    form.style.display = 'block';
+    btn.style.display = 'none';
+    form.innerHTML = buildAddFormHtml(vi, false);
+  } else {
+    hideAddForm(vi);
+  }
+}
+function hideAddForm(vi){
+  const form = document.getElementById(`cmt-add-${vi}`);
+  const btn  = document.getElementById(`cmt-add-${vi}-btn`);
+  if(form) form.style.display = 'none';
+  if(btn)  btn.style.display = '';
+}
+function buildAddFormHtml(vi, isPath){
+  const labelInput = isPath
+    ? `<input class="cmt-input" id="new-src-memo-${vi}" placeholder="ラベル" style="width:100px">` : '';
+  const contentInput = isPath
+    ? `<input class="cmt-input cmt-input-mono" id="new-src-path-${vi}" placeholder="\\\\server\\project\\..." style="width:100%">`
+    : `<textarea class="cmt-input" id="new-src-path-${vi}" style="min-height:48px;resize:vertical;width:100%" placeholder="コメントを入力（改行可）"></textarea>`;
+  return `
+    <div class="cmt-form">
+      <div class="cmt-form-row">
+        <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2);cursor:pointer;flex-shrink:0">
+          <input type="checkbox" id="new-src-ispath-${vi}" ${isPath?'checked':''}
+            onchange="toggleNewSrcInput(${vi})"> パス
+        </label>
+        ${labelInput}
+        <span style="flex:1"></span>
+        <button class="btn btn-xs" onclick="hideAddForm(${vi})">キャンセル</button>
+        <button class="btn btn-xs btn-green" onclick="addSrc(${vi})">追加</button>
+      </div>
+      ${contentInput}
+    </div>`;
+}
+
+/** 追加フォーム: パスチェック切替 */
+function toggleNewSrcInput(vi){
+  const isPath = document.getElementById(`new-src-ispath-${vi}`)?.checked;
+  const form = document.getElementById(`cmt-add-${vi}`);
+  if(form) form.innerHTML = buildAddFormHtml(vi, isPath);
+}
+
+/** 編集フォーム: パスチェック切替 → 再描画 */
+function changeEditSrcType(vi, fi, newType){
+  const ver = getVersion(vi); if(!ver) return;
+  ver.source_folders[fi].type = newType;
+  S.editingSrc = {vi, fi};
+  renderMain();
+}
+
+function startEditSrc(vi, fi){
+  S.editingSrc = {vi, fi};
+  renderMain();
+}
+function cancelEditSrc(){
+  S.editingSrc = null;
+  renderMain();
+}
+function saveEditSrc(vi, fi){
+  const isPath = document.getElementById(`edit-src-ispath-${vi}-${fi}`)?.checked;
+  const type = isPath ? 'path' : 'text';
+  const memo = isPath ? (document.getElementById(`edit-src-memo-${vi}-${fi}`)?.value.trim() ?? '') : '';
+  const path = document.getElementById(`edit-src-path-${vi}-${fi}`)?.value.trim();
+  if(!path){ notify('内容を入力してください','err'); return; }
+  const ver = getVersion(vi); if(!ver) return;
+  ver.source_folders[fi] = { path, memo, type };
+  S.editingSrc = null;
+  setDirty(); renderMain();
+  notify('コメントを更新しました','ok');
+}
+
+// ── ACCORDION TOGGLE ──
+/** バージョンパネルの展開/折りたたみ */
+function toggleVersion(i){
+  if(S.openVersions.has(i)){ S.openVersions.delete(i); if(S.editVersionIdx===i){ S.editVersionIdx=null; S.dirty=false; } }
+  else{ S.openVersions.add(i); }
+  renderMain();
+}
+function expandAll(){  const dc=getCase(); if(!dc) return; dc.versions.forEach((_,i)=>S.openVersions.add(i)); renderMain(); }
+function collapseAll(){ S.openVersions.clear(); S.editVersionIdx=null; renderMain(); }
+
+// ── EDIT MODE ──
+/** 編集モード開始: パラメータ値の入力フォームを表示 */
+function enterEdit(i){ S.editVersionIdx=i; S.openVersions.add(i); renderMain(); }
+/** 編集キャンセル: 変更を破棄 */
+function cancelEdit(){ S.editVersionIdx=null; clearDirty(); renderMain(); }
+/** 編集確定: メモリ上に保持。ファイルへの書込みは saveData() で行う */
+function confirmEdit(){ S.editVersionIdx=null; renderMain(); notify('編集を確定しました。ファイル保存はトップバーの保存ボタンを押してください','info'); }
+
+// ② バージョン削除
+function deleteVersion(i){
+  const dc=getCase(); if(!dc) return;
+  const ver=dc.versions[i];
+  if(!confirm(`バージョン「${ver.date}」を削除しますか？\nこのバージョンの全データが失われます。`)) return;
+  dc.versions.splice(i,1);
+  S.openVersions.delete(i);
+  // インデックスをずらす（削除されたより大きいインデックスを-1）
+  const newOpen=new Set();
+  S.openVersions.forEach(n=>{ if(n<i) newOpen.add(n); else if(n>i) newOpen.add(n-1); });
+  S.openVersions=newOpen;
+  if(S.editVersionIdx===i) S.editVersionIdx=null;
+  setDirty(); renderMain();
+  notify(`バージョン「${ver.date}」を削除しました`,'info');
+}
+
+/** セル値変更時のハンドラ（data-* 属性からターゲットを特定） */
+function onInput(el){
+  const ver=getVersion(parseInt(el.dataset.vi)); if(!ver) return;
+  const v=el.value.trim()===''?null:parseFloat(el.value);
+  // 形態を検索
+  let target=ver.configurations?.find(c=>c.id===el.dataset.id);
+  if(!target) return;
+  if(!target[el.dataset.mode]) target[el.dataset.mode]={};
+  target[el.dataset.mode][el.dataset.param]=v;
+  setDirty();
+}
+
+/** 形態を削除 */
+function deleteItem(vi, id){
+  if(!confirm('この形態を削除しますか？')) return;
+  const ver = getVersion(vi); if(!ver) return;
+  ver.configurations = ver.configurations.filter(c => c.id !== id);
+  setDirty(); renderMain();
+}
+
+// ── SOURCE ──
+function copyPath(btn, path){
+  navigator.clipboard.writeText(path).then(()=>{
+    btn.textContent='✓ コピー済'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='コピー'; btn.classList.remove('copied'); },2000);
+  }).catch(()=>{
+    const t=document.createElement('textarea'); t.value=path;
+    document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+    btn.textContent='✓ コピー済'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='コピー'; btn.classList.remove('copied'); },2000);
+  });
+}
+function addSrc(vi){
+  const isPath = document.getElementById(`new-src-ispath-${vi}`)?.checked;
+  const type = isPath ? 'path' : 'text';
+  const path = document.getElementById(`new-src-path-${vi}`)?.value.trim();
+  const memo = isPath ? (document.getElementById(`new-src-memo-${vi}`)?.value.trim() || '') : '';
+  if(!path){ notify('内容を入力してください','err'); return; }
+  const ver = getVersion(vi); if(!ver) return;
+  if(!ver.source_folders) ver.source_folders = [];
+  ver.source_folders.push({ path, memo, type });
+  setDirty(); hideAddForm(vi); renderMain();
+}
+function deleteSrc(vi, fi){
+  const ver=getVersion(vi); if(!ver) return;
+  ver.source_folders.splice(fi,1);
+  setDirty(); renderMain();
+}
+
+function setDirty(){
+  S.dirty=true;
+  updateStatusBar();
+  window.onbeforeunload = e => { e.preventDefault(); e.returnValue=''; };
+}
+function clearDirty(){
+  S.dirty=false;
+  window.onbeforeunload = null;
+  updateStatusBar();
+}
+
+// ── バージョン 日付・メモ編集 ──
+function startVerMeta(i){ S.editingVerMeta=i; renderMain(); }
+function cancelVerMeta(){ S.editingVerMeta=null; renderMain(); }
+function saveVerMeta(i){
+  const date=document.getElementById(`vmeta-date-${i}`)?.value;
+  const memo=document.getElementById(`vmeta-memo-${i}`)?.value.trim()??'';
+  if(!date){ notify('更新日を入力してください','err'); return; }
+  const ver=getVersion(i); if(!ver) return;
+  ver.date=date; ver.memo=memo;
+  S.editingVerMeta=null;
+  setDirty(); renderMain();
+  notify('バージョン情報を更新しました','ok');
+}
+
+// ── 案名称編集 ──
+function openEditCaseNameModal(){
+  const dc=getCase(); if(!dc) return;
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">✎ 案名称を編集</div>
+    <div class="form-group">
+      <label class="form-label">案の名称</label>
+      <input class="form-input" id="m-edit-case-name" value="${esc(dc.name)}" autofocus>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="saveCaseName()">保存</button>
+    </div>
+  </div>`);
+}
+function saveCaseName(){
+  const name=document.getElementById('m-edit-case-name').value.trim();
+  if(!name){ notify('案の名称を入力してください','err'); return; }
+  const dc=getCase(); if(!dc) return;
+  dc.name=name;
+  closeModalForce(); setDirty(); renderAll();
+  notify('案名称を更新しました','ok');
+}
+
+// ── CSV 有効桁数設定 ──
+// schema.json の csv_sigfigs フィールドで管理
+// { mass: 5, inertia: 5, cg: 4 } のような構造
+function getSigfigs(){
+  return S.schema?.csv_sigfigs || { mass:null, inertia:null, cg:null };
+}
+// パラメータIDからCSVグループを判定（schema.jsonのbase_paramsに対応）
+function getSigfigGroup(paramId){
+  if(paramId==='mass')                          return 'mass';
+  if(paramId==='Ix'||paramId==='Iy'||paramId==='Iz') return 'inertia';
+  if(paramId==='Xcg'||paramId==='Ycg'||paramId==='Zcg') return 'cg';
+  // extensions への対応: ユニットや名前から推測できないのでデフォルトnull
+  return null;
+}
+// 小数点以下桁数を適用して数値を文字列化
+function fmtSig(val, group){
+  if(val===null||val===undefined||val==='') return '';
+  const sf=getSigfigs()[group];
+  if(sf===null||sf===undefined||sf<0) return String(val);
+  return Number(val).toFixed(sf);
+}
+
+function openSigfigModal(){
+  const sf=getSigfigs();
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">⚙ CSV有効桁数設定</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:14px">
+      機種共通。空欄または0の場合は元の数値をそのまま出力します。<br>
+      設定はschema.jsonに保存されます。
+    </div>
+    <div class="form-group">
+      <label class="form-label">質量 (mass) — 有効桁数</label>
+      <input class="form-input" id="sf-mass"    type="number" min="1" max="15" step="1"
+        value="${sf.mass||''}" placeholder="空欄=そのまま">
+    </div>
+    <div class="form-group">
+      <label class="form-label">慣性モーメント (Ix, Iy, Iz) — 有効桁数</label>
+      <input class="form-input" id="sf-inertia" type="number" min="1" max="15" step="1"
+        value="${sf.inertia||''}" placeholder="空欄=そのまま">
+    </div>
+    <div class="form-group">
+      <label class="form-label">重心 (Xcg, Ycg, Zcg) — 有効桁数</label>
+      <input class="form-input" id="sf-cg"      type="number" min="1" max="15" step="1"
+        value="${sf.cg||''}" placeholder="空欄=そのまま">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="saveSigfigs()">保存</button>
+    </div>
+  </div>`);
+}
+async function saveSigfigs(){
+  const mass    = parseInt(document.getElementById('sf-mass').value)||null;
+  const inertia = parseInt(document.getElementById('sf-inertia').value)||null;
+  const cg      = parseInt(document.getElementById('sf-cg').value)||null;
+  S.schema.csv_sigfigs = { mass, inertia, cg };
+  closeModalForce();
+  // schema.json も上書き保存
+  if(S.schemaHandle){
+    try{
+      const w=await S.schemaHandle.createWritable();
+      await w.write(JSON.stringify(S.schema,null,2));
+      await w.close();
+      notify('桁数設定を保存しました（schema.json上書き）','ok');
+    }catch(e){ notify('schema.json上書き失敗: '+e.message,'err'); }
+  } else {
+    // ハンドルなし → data保存時に一緒に通知
+    notify('桁数設定を反映しました（次回保存時にschema.jsonをダウンロード）','info');
+    // schema.json もダウンロード
+    const blob=new Blob([JSON.stringify(S.schema,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='schema.json'; a.click();
+  }
+}
+
+// ═══════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════
+function showModal(html){ document.getElementById('modal-container').innerHTML=`<div class="modal-overlay" onclick="closeModal(event)">${html}</div>`; }
+function closeModal(e){ if(e&&e.target!==e.currentTarget)return; closeModalForce(); }
+function closeModalForce(){ document.getElementById('modal-container').innerHTML=''; }
+
+function openAddVehicleModal(){
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ 機種を追加</div>
+    <div class="form-group"><label class="form-label">機種名</label>
+      <input class="form-input" id="m-vehicle-name" placeholder="例: Vehicle-X" autofocus></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="addVehicle()">追加</button></div></div>`);
+}
+function addVehicle(){
+  const name=document.getElementById('m-vehicle-name').value.trim();
+  if(!name){ notify('機種名を入力してください','err'); return; }
+  const id='vehicle_'+Date.now();
+  S.data.vehicles.push({id,name,design_cases:[]});
+  S.schema.extensions[id]=[];
+  S.expandedVehicles.add(id);
+  closeModalForce(); setDirty(); renderAll();
+}
+
+function openAddCaseModal(vid){
+  // 全バージョンの選択肢を構築（機種横断）
+  const options = S.data.vehicles.flatMap(v=>
+    v.design_cases.flatMap(dc=>
+      dc.versions.map((ver,vi)=>{
+        const label=`${esc(v.name)} / ${esc(dc.name)} / ${esc(ver.date)}${ver.memo?' — '+esc(ver.memo):''}`;
+        return `<option value="${v.id}::${dc.id}::${vi}">${label}</option>`;
+      })
+    )
+  ).join('');
+
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ 設計案を追加</div>
+    <div class="form-group">
+      <label class="form-label">案の名称</label>
+      <input class="form-input" id="m-case-name" placeholder="例: 案C" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">コピー元バージョン（省略可）</label>
+      <select class="form-input" id="m-case-copy">
+        <option value="">— コピーしない（空の案を作成）—</option>
+        ${options}
+      </select>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">選択したバージョンのデータを新しい案の最初のバージョンとしてコピーします</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="addCase('${vid}')">追加</button>
+    </div>
+  </div>`);
+}
+function addCase(vid){
+  const name=document.getElementById('m-case-name').value.trim();
+  if(!name){ notify('案の名称を入力してください','err'); return; }
+  const copyVal=document.getElementById('m-case-copy')?.value||'';
+  const v=S.data.vehicles.find(v=>v.id===vid);
+  const id='case_'+Date.now();
+
+  let versions=[];
+  if(copyVal){
+    const [srcVid,srcCid,srcViStr]=copyVal.split('::');
+    const srcV=S.data.vehicles.find(v=>v.id===srcVid);
+    const srcDc=srcV?.design_cases.find(dc=>dc.id===srcCid);
+    const srcVer=srcDc?.versions[parseInt(srcViStr)];
+    if(srcVer){ versions=[JSON.parse(JSON.stringify(srcVer))]; }
+  }
+
+  v.design_cases.push({id,name,versions});
+  closeModalForce();
+  S.selectedVehicleId=vid; S.selectedCaseId=id;
+  S.openVersions=new Set(versions.length?[0]:[]); S.editVersionIdx=null;
+  setDirty(); renderAll();
+  notify(copyVal ? `案「${name}」を作成しました（1バージョンをコピー）` : `案「${name}」を作成しました`,'ok');
+}
+
+function openAddVersionModal(){
+  const today=new Date().toISOString().slice(0,10);
+  const dc=getCase();
+
+  // コピー元: 全バージョン（機種横断）
+  const copyOptions = S.data.vehicles.flatMap(v=>
+    v.design_cases.flatMap(dc=>
+      dc.versions.map((ver,vi)=>{
+        const label=`${esc(v.name)} / ${esc(dc.name)} / ${esc(ver.date)}${ver.memo?' — '+esc(ver.memo):''}`;
+        return `<option value="${v.id}::${dc.id}::${vi}">${label}</option>`;
+      })
+    )
+  ).join('');
+
+  // 追加位置: 先頭 / 末尾 / 各バージョンの後
+  const posOptions = [
+    `<option value="top">先頭（最新）</option>`,
+    ...( dc?.versions.map((ver,i)=>
+      `<option value="after:${i}">${esc(ver.date)}${ver.memo?' — '+esc(ver.memo):''} の後</option>`
+    )||[] ),
+    `<option value="bottom">末尾（最古）</option>`,
+  ].join('');
+
+  showModal(`<div class="modal" onclick="event.stopPropagation()" style="max-width:560px">
+    <div class="modal-title">＋ バージョンを追加</div>
+    <div class="form-group">
+      <label class="form-label">更新日</label>
+      <input class="form-input" id="m-ver-date" type="date" value="${today}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">更新メモ</label>
+      <textarea class="form-input" id="m-ver-memo" placeholder="変更内容..." style="min-height:48px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">コピー元バージョン（省略可）</label>
+      <select class="form-input" id="m-ver-copy">
+        <option value="">— コピーしない（空のバージョンを作成）—</option>
+        ${copyOptions}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">追加位置</label>
+      <select class="form-input" id="m-ver-pos">
+        ${posOptions}
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="addVersion()">追加</button>
+    </div>
+  </div>`);
+}
+
+function addVersion(){
+  const date=document.getElementById('m-ver-date').value;
+  const memo=document.getElementById('m-ver-memo').value.trim();
+  if(!date){ notify('更新日を入力してください','err'); return; }
+
+  const copyVal=document.getElementById('m-ver-copy')?.value||'';
+  const posVal =document.getElementById('m-ver-pos')?.value||'top';
+  const dc=getCase();
+
+  // バージョン内容を決定
+  let newVer;
+  if(copyVal){
+    const [srcVid,srcCid,srcViStr]=copyVal.split('::');
+    const srcV=S.data.vehicles.find(v=>v.id===srcVid);
+    const srcDc=srcV?.design_cases.find(dc=>dc.id===srcCid);
+    const srcVer=srcDc?.versions[parseInt(srcViStr)];
+    if(srcVer){
+      newVer=JSON.parse(JSON.stringify(srcVer));
+      newVer.date=date; newVer.memo=memo; newVer.source_folders=[];
+    }
+  }
+  if(!newVer){
+    newVer={date,memo,source_folders:[],configurations:[]};
+  }
+
+  // 追加位置を決定して挿入
+  let insertIdx=0;
+  if(posVal==='top'){
+    insertIdx=0;
+  } else if(posVal==='bottom'){
+    insertIdx=dc.versions.length;
+  } else if(posVal.startsWith('after:')){
+    insertIdx=parseInt(posVal.split(':')[1])+1;
+  }
+  dc.versions.splice(insertIdx,0,newVer);
+
+  // 挿入したバージョンを展開
+  const newOpen=new Set();
+  S.openVersions.forEach(n=>{ newOpen.add(n>=insertIdx ? n+1 : n); });
+  newOpen.add(insertIdx);
+  S.openVersions=newOpen;
+
+  closeModalForce(); setDirty(); renderMain();
+  notify(`バージョンを追加しました（位置: ${insertIdx+1}番目）`,'ok');
+}
+
+function openAddConfigModal(){
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ 形態を追加（最新バージョンに追加）</div>
+    <div class="form-group"><label class="form-label">形態名称</label>
+      <input class="form-input" id="m-config-name" placeholder="例: 打上時" autofocus></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="addConfig()">追加</button></div></div>`);
+}
+function addConfig(){
+  const name=document.getElementById('m-config-name').value.trim();
+  if(!name){ notify('形態名称を入力してください','err'); return; }
+  const ver=getVersion(0); if(!ver){ notify('バージョンがありません','err'); return; }
+  const params=getParams(S.selectedVehicleId);
+  // パラメータごとに異なる value_types を収集して初期化
+  const vtMap={};
+  params.forEach(p=>{
+    getValueTypesForParam(p.id).forEach(vt=>{
+      if(!vtMap[vt.id]) vtMap[vt.id]={};
+      vtMap[vt.id][p.id]=null;
+    });
+  });
+  ver.configurations.push({id:'config_'+Date.now(),name,...vtMap});
+  S.openVersions.add(0);
+  closeModalForce(); setDirty(); renderMain();
+  notify('形態を追加しました（最新バージョン）','ok');
+}
+
+// ═══════════════════════════════════════════
+//  DIFF — バージョン間差分計算
+// ═══════════════════════════════════════════
+/**
+ * 2つのバージョン間のセル差分・形態の追加/削除を計算する。
+ * @param {Object} verNew - 新バージョン
+ * @param {Object} verOld - 旧バージョン（比較基準）
+ * @param {Array}  params - パラメータ定義配列
+ * @returns {{ cells, addedItems, removedItems, changedCells }}
+ *   cells: { [itemId]: { [vtId]: { [paramId]: {from, to} } } }
+ *   addedItems / removedItems: [{ item }]
+ */
+function computeDiff(verNew, verOld, params){
+  const cells = {};
+  const addedItems   = [];
+  const removedItems = [];
+
+  const newCfgs = verNew.configurations || [];
+  const oldCfgs = verOld.configurations || [];
+
+  // 新→旧 で追加・変更を検出
+  newCfgs.forEach(ni => {
+    const oi = oldCfgs.find(x => x.id === ni.id);
+    if(!oi){ addedItems.push({ item: ni }); return; }
+    cells[ni.id] = {};
+    params.forEach(p => {
+      getValueTypesForParam(p.id).forEach(vt => {
+        const nv = ni[vt.id]?.[p.id] ?? null;
+        const ov = oi[vt.id]?.[p.id] ?? null;
+        if(String(nv) !== String(ov)){
+          if(!cells[ni.id][vt.id]) cells[ni.id][vt.id] = {};
+          cells[ni.id][vt.id][p.id] = { from: ov, to: nv };
+        }
+      });
+    });
+  });
+
+  // 旧にあって新にない → 削除
+  oldCfgs.forEach(oi => {
+    if(!newCfgs.find(x => x.id === oi.id)) removedItems.push({ item: oi });
+  });
+
+  const changedCells = Object.values(cells)
+    .flatMap(vtMap => Object.values(vtMap).flatMap(pMap => Object.keys(pMap))).length;
+
+  return { cells, addedItems, removedItems, changedCells };
+}
+
+function setDiffBase(verIdx, val){
+  S.diffBase[verIdx] = (val==='none') ? null : parseInt(val);
+  renderMain();
+}
+
+// ═══════════════════════════════════════════
+//  EXPORT — CSV / JSON 出力
+// ═══════════════════════════════════════════
+
+/**
+ * 指定バージョンの全形態パラメータを CSV でダウンロード。
+ * CSVフォーマット:
+ *   行1 (ヘッダ): '' | '' | 形態名1 | 形態名2 | ...
+ *   行2+: パラメータ名[単位] | value_type名 | 値 | 値 | ...
+ */
+function exportVersionCSV(i){
+  const dc = getCase(); if(!dc) return;
+  const ver = dc.versions[i]; if(!ver) return;
+  const vehicle = getVehicle(), params = getParams(vehicle.id);
+  const cfgs = ver.configurations || [];
+
+  // ヘッダ行: 形態名
+  const header = ['', ''];
+  cfgs.forEach(c => header.push(c.name));
+
+  // データ行: パラメータ×value_type
+  const dataRows = [];
+  params.forEach(p => {
+    const grp = getSigfigGroup(p.id);
+    const fmt = v => fmtSig(v, grp);
+    getValueTypesForParam(p.id).forEach(vt => {
+      const row = [`${p.label}[${p.unit}]`, vt.label];
+      cfgs.forEach(c => row.push(fmt(c[vt.id]?.[p.id])));
+      dataRows.push(row);
+    });
+  });
+
+  const allRows = [header, ...dataRows];
+  const csv = allRows.map(r => r.join(',')).join('\r\n');
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + csv], {type: 'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${vehicle.name}_${dc.name}_${ver.date.replace(/^20(\d{2})-(\d{2})-(\d{2})$/, '$1$2$3')}.csv`;
+  a.click();
+  notify(`CSV出力: ${a.download}`, 'ok');
+}
+
+/** 現在の案データを JSON でダウンロード */
+function exportJSON(){
+  const dc=getCase(); if(!dc){ notify('案が選択されていません','err'); return; }
+  const vehicle=getVehicle();
+  const out={vehicle:vehicle.name, design_case:dc.name, versions:dc.versions};
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`${vehicle.name}_${dc.name}.json`; a.click();
+  notify('JSONをエクスポートしました','ok');
+}
+
+// ═══════════════════════════════════════════
+//  CSV IMPORT
+// ═══════════════════════════════════════════
+
+// CSVテキストをパースして2次元配列に変換（BOM・クォート対応）
+function parseCSVText(text){
+  const t = text.charCodeAt(0)===0xFEFF ? text.slice(1) : text;
+  const rows = [];
+  t.split(/\r?\n/).forEach(line=>{
+    if(line.trim()==='') return;
+    const cells=[]; let cur='', inQ=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c==='"'){ if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ; }
+      else if(c===','&&!inQ){ cells.push(cur); cur=''; }
+      else cur+=c;
+    }
+    cells.push(cur);
+    rows.push(cells);
+  });
+  return rows;
+}
+
+/**
+ * CSVを解析して構造化データに変換する。
+ * 想定フォーマット:
+ *   行0 (ヘッダ): '' | '' | 形態名1 | 形態名2 | ...
+ *   行1+: パラメータ名[単位] | value_type名 | 値 | 値 | ...
+ * @returns {{ columns, dataRows, warnings }} | null
+ *   columns: [{ name, colIdx }]
+ *   dataRows: [{ paramLabel, paramUnit, vtLabel, values:[{ colIdx, raw }] }]
+ */
+function analyzeCSV(rows){
+  if(rows.length < 2) return null;
+  const headerRow = rows[0];
+  const warnings = [];
+  const columns = [];
+
+  // 列0=パラメータ, 列1=value_type, 列2以降=形態
+  for(let ci = 2; ci < headerRow.length; ci++){
+    const name = headerRow[ci]?.trim();
+    if(!name) continue; // 空列はスキップ
+    columns.push({ name, colIdx: ci });
+  }
+
+  // データ行（行1以降）
+  const dataRows = [];
+  for(let ri = 1; ri < rows.length; ri++){
+    const row = rows[ri];
+    const rawLabel = row[0]?.trim() || '';
+    const vtLabel  = row[1]?.trim() || '';
+    if(!rawLabel) continue;
+
+    // "質量 m[kg]" → label="質量 m", unit="kg"
+    const m = rawLabel.match(/^(.+?)\[(.*)?\]$/);
+    const paramLabel = m ? m[1].trim() : rawLabel;
+    const paramUnit  = m ? m[2].trim() : '';
+
+    const values = columns.map(col => ({
+      colIdx: col.colIdx,
+      raw: row[col.colIdx]?.trim() ?? ''
+    }));
+    dataRows.push({ paramLabel, paramUnit, vtLabel, values });
+  }
+
+  return { columns, dataRows, warnings };
+}
+
+// schemaのparamをラベル+単位で検索
+function findParamByLabel(label, unit, params){
+  return params.find(p=>p.label===label && p.unit===unit)
+      || params.find(p=>p.label===label); // unit省略フォールバック
+}
+
+// 解析結果とスキーマ・バージョンを照合してプレビュー情報を生成
+function buildImportPlan(parsed, ver, params){
+  const {columns, dataRows, warnings} = parsed;
+  const cfgs = ver.configurations||[];
+
+  // 列→アイテムの対応
+  const colMap = columns.map(col=>{
+    const item  = cfgs.find(x=>x.name===col.name);
+    return {...col, item, matched: !!item};
+  });
+
+  // 行→param+vtの対応
+  const rowMap = dataRows.map(dr=>{
+    const param = findParamByLabel(dr.paramLabel, dr.paramUnit, params);
+    let vtId = null;
+    if(param){
+      const vt = getValueTypesForParam(param.id).find(v=>v.label===dr.vtLabel);
+      vtId = vt?.id||null;
+    }
+    return {...dr, param, vtId, matched: !!(param&&vtId)};
+  });
+
+  return {colMap, rowMap, warnings};
+}
+
+// ── モーダルを開いてCSVファイル選択を促す ──
+let _csvImportTargetVi = null;
+
+// トップバーの「CSV読込」ボタン → 先にバージョンを選択させてからモーダルへ
+function openCSVImportFromTopbar(){
+  const dc = getCase();
+  if(!dc){ notify('設計案を選択してください','err'); return; }
+  if(!dc.versions.length){ notify('バージョンがありません','err'); return; }
+
+  const verOpts = dc.versions.map((v,i)=>
+    `<option value="overwrite:${i}">上書き: ${esc(v.date)}${v.memo?' — '+esc(v.memo):''}</option>`
+  ).join('');
+
+  showModal(`<div class="modal" onclick="event.stopPropagation()" style="max-width:500px">
+    <div class="modal-title">📥 CSV読込</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:16px;line-height:1.8">
+      CSV出力と同じフォーマットのファイルを読み込みます。<br>
+      <span style="color:var(--accent)">形態は名称で照合</span>されます。一致しない列は無視されます。<br>
+      取込後に内容を確認して「確定」ボタンで反映します。
+    </div>
+    <div class="form-group">
+      <label class="form-label">取込先</label>
+      <select class="form-input" id="m-csv-target-sel">
+        <option value="new">新しいバージョンとして先頭に追加</option>
+        ${verOpts}
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      <button class="btn btn-accent" onclick="triggerCSVFileInput()">📂 CSVファイルを選択</button>
+    </div>
+  </div>`);
+}
+
+function triggerCSVFileInput(){
+  const inp = document.getElementById('csv-import-input');
+  inp.value='';
+  inp.click();
+}
+
+async function handleCSVImportInput(e){
+  const file = e.target.files[0]; if(!file) return;
+  const text = await file.text();
+  const rows = parseCSVText(text);
+  if(rows.length<2){ notify('CSVの行数が不足しています','err'); return; }
+
+  // 統合selectから取込先を取得
+  const sel = document.getElementById('m-csv-target-sel')?.value || 'new';
+  let targetMode, vi;
+  if(sel === 'new'){
+    targetMode = 'new';
+    vi = 0; // 先頭バージョンをベースにコピーして新規作成
+  } else {
+    // "overwrite:N"
+    targetMode = 'overwrite';
+    vi = parseInt(sel.split(':')[1]);
+  }
+  _csvImportTargetVi = vi;
+
+  const ver = getVersion(vi); if(!ver) return;
+  const vehicle = getVehicle();
+  const params  = getParams(vehicle.id);
+  const parsed  = analyzeCSV(rows);
+  if(!parsed){ notify('CSVの解析に失敗しました','err'); return; }
+
+  const plan = buildImportPlan(parsed, ver, params);
+
+  closeModalForce();
+  showCSVPreviewModal(vi, parsed, plan, params, targetMode, file.name);
+}
+
+function showCSVPreviewModal(vi, parsed, plan, params, targetMode, fileName){
+  const {colMap, rowMap, warnings} = plan;
+
+  const matchedCols   = colMap.filter(c=>c.matched).length;
+  const unmatchedCols = colMap.filter(c=>!c.matched).length;
+  const matchedRows   = rowMap.filter(r=>r.matched).length;
+  const unmatchedRows = rowMap.filter(r=>!r.matched).length;
+  const totalCells    = matchedCols * matchedRows;
+
+  // サマリーバー
+  const summary = `
+    <div class="import-summary">
+      <span class="import-summary-item isi-ok">列: ${matchedCols}件照合</span>
+      ${unmatchedCols>0?`<span class="import-summary-item isi-warn">列: ${unmatchedCols}件不一致</span>`:''}
+      <span class="import-summary-item isi-ok">行: ${matchedRows}件照合</span>
+      ${unmatchedRows>0?`<span class="import-summary-item isi-warn">行: ${unmatchedRows}件不一致</span>`:''}
+      <span class="import-summary-item isi-ok">取込セル数: ${totalCells}</span>
+    </div>`;
+
+  // プレビューテーブル（最大30行）
+  const colHeaders = colMap.map(c=>
+    `<th class="${c.matched?'':'cpi-err'}" title="${c.matched?'':'名称不一致（スキップ）'}">${esc(c.name)}</th>`
+  ).join('');
+
+  const previewRows = rowMap.slice(0,30).map(dr=>{
+    const rowCls = !dr.matched ? 'cpi-row-err' : '';
+    const labelTd = `<td class="cpi-label ${!dr.param?'cpi-err':''}" title="${!dr.param?'パラメータ不一致':''}">
+      ${esc(dr.paramLabel)}<br><span style="color:var(--text3);font-size:9px">[${esc(dr.paramUnit)}]</span></td>`;
+    const vtTd = `<td class="cpi-vt ${(!dr.matched&&dr.param)?'cpi-warn':''}" title="${!dr.vtId&&dr.param?'value_type不一致':''}">
+      ${esc(dr.vtLabel)}</td>`;
+    const valTds = colMap.map((col,ci)=>{
+      const raw = dr.values[ci]?.raw??'';
+      const cls = (!dr.matched||!col.matched) ? 'cpi-err' : 'cpi-ok';
+      return `<td class="${cls}">${esc(raw)||'<span style="color:var(--text3)">—</span>'}</td>`;
+    }).join('');
+    return `<tr class="${rowCls}">${labelTd}${vtTd}${valTds}</tr>`;
+  }).join('');
+  const moreNote = rowMap.length>30
+    ? `<div style="font-size:10px;color:var(--text3);padding:4px 8px">... 残り${rowMap.length-30}行（プレビュー省略）</div>` : '';
+
+  const warnHtml = warnings.length
+    ? `<div style="font-size:10px;color:var(--warn);margin-top:6px">${warnings.map(w=>`⚠ ${esc(w)}`).join('<br>')}</div>` : '';
+
+  const modeLabel = targetMode==='new' ? '新バージョンとして追加' : `${esc(getVersion(vi)?.date||'')} に上書き`;
+
+  showModal(`<div class="modal" onclick="event.stopPropagation()" style="max-width:700px;width:96vw">
+    <div class="modal-title">📥 CSV取込プレビュー — ${esc(fileName)}</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">取込先: <strong style="color:var(--accent)">${modeLabel}</strong></div>
+    ${summary}${warnHtml}
+    <div class="csv-preview-wrap">
+      <table class="csv-preview-table">
+        <thead><tr>
+          <th>パラメータ</th><th>value_type</th>${colHeaders}
+        </tr></thead>
+        <tbody>${previewRows}</tbody>
+      </table>
+    </div>
+    ${moreNote}
+    <div class="modal-actions" style="margin-top:12px">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      ${totalCells===0
+        ? `<button class="btn" disabled title="取込可能なセルがありません">取込不可</button>`
+        : `<button class="btn btn-accent" onclick="applyCSVImport(${vi})">✓ 確定して取込</button>`}
+    </div>
+  </div>`);
+
+  // プランをstateに退避
+  S._csvPlan = {vi, parsed, plan, params, targetMode};
+}
+
+function applyCSVImport(vi){
+  const {parsed, plan, params, targetMode} = S._csvPlan||{};
+  if(!parsed||!plan) return;
+
+  const {colMap, rowMap} = plan;
+  const srcVer = getVersion(vi);
+  if(!srcVer) return;
+
+  // 取込先バージョンを決定
+  let dstVer;
+  if(targetMode==='new'){
+    dstVer = JSON.parse(JSON.stringify(srcVer));
+    dstVer.date = new Date().toISOString().slice(0,10);
+    dstVer.memo = `CSV取込: ${dstVer.date}`;
+    dstVer.source_folders = [];
+    dstVer.cell_comments  = {};
+    const dc = getCase();
+    dc.versions.unshift(dstVer);
+    S.openVersions = new Set([0]);
+  } else {
+    dstVer = srcVer;
+  }
+
+  // 値を書き込む
+  let count = 0;
+  rowMap.forEach(dr=>{
+    if(!dr.matched) return;
+    colMap.forEach((col,ci)=>{
+      if(!col.matched) return;
+      const raw = dr.values[ci]?.raw??'';
+      const num = raw==='' ? null : parseFloat(raw);
+      if(raw!=='' && isNaN(num)) return; // 非数値スキップ
+      const allItems = [...(dstVer.configurations||[])];
+      const item = allItems.find(x=>x.name===col.name);
+      if(!item) return;
+      if(!item[dr.vtId]) item[dr.vtId]={};
+      item[dr.vtId][dr.param.id] = num;
+      count++;
+    });
+  });
+
+  S._csvPlan = null;
+  closeModalForce(); setDirty(); renderMain();
+  notify(`CSV取込完了: ${count}セルを書き込みました`, 'ok');
+}
+
+// ═══════════════════════════════════════════
+//  CELL COMMENT（セルコメント）
+// ═══════════════════════════════════════════
+function openCommentModal(vi, itemId, vtId, paramId){
+  const ver = getVersion(vi); if(!ver) return;
+  if(!ver.cell_comments) ver.cell_comments = {};
+  const comment = ver.cell_comments[itemId]?.[vtId]?.[paramId] || '';
+
+  const vehicle = getVehicle();
+  const params  = getParams(vehicle.id);
+  const param   = params.find(p=>p.id===paramId);
+  const item    = (ver.configurations||[]).find(x=>x.id===itemId);
+  const vt      = getValueTypesForParam(paramId).find(v=>v.id===vtId);
+
+  showModal(`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">💬 セルコメント</div>
+    <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--surface2);
+      border-radius:4px;margin-bottom:14px;font-size:11px;flex-wrap:wrap">
+      <span style="font-family:var(--mono);color:var(--text2)">${esc(item?.name||itemId)}</span>
+      <span style="color:var(--border2)">›</span>
+      <span style="color:var(--text2)">${esc(param?.label||paramId)}</span>
+      <span style="color:var(--text3);font-size:10px">[${esc(param?.unit||'')}]</span>
+      <span style="color:var(--border2)">›</span>
+      <span style="color:var(--accent);font-weight:500">${esc(vt?.label||vtId)}</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">コメント（根拠・推定値フラグ・備考など）</label>
+      <textarea class="form-input" id="m-comment-text" style="min-height:100px"
+        placeholder="例: 推定値（設計初期）&#10;例: 実測 2026-03-11&#10;例: 参照資料: Doc-XXX">${esc(comment)}</textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalForce()">キャンセル</button>
+      ${comment ? `<button class="btn btn-danger btn-sm"
+        onclick="saveComment(${vi},'${itemId}','${vtId}','${paramId}','')">削除</button>` : ''}
+      <button class="btn btn-accent"
+        onclick="saveComment(${vi},'${itemId}','${vtId}','${paramId}',
+          document.getElementById('m-comment-text').value)">保存</button>
+    </div>
+  </div>`);
+}
+
+function saveComment(vi, itemId, vtId, paramId, text){
+  const ver = getVersion(vi); if(!ver) return;
+  if(!ver.cell_comments)               ver.cell_comments               = {};
+  if(!ver.cell_comments[itemId])       ver.cell_comments[itemId]       = {};
+  if(!ver.cell_comments[itemId][vtId]) ver.cell_comments[itemId][vtId] = {};
+  const t = String(text||'').trim();
+  if(t){
+    ver.cell_comments[itemId][vtId][paramId] = t;
+  } else {
+    delete ver.cell_comments[itemId][vtId][paramId];
+  }
+  closeModalForce(); setDirty(); renderMain();
+  notify(t ? 'コメントを保存しました' : 'コメントを削除しました', t ? 'ok' : 'info');
+}
+
+// ═══════════════════════════════════════════
+//  STATUS BAR
+// ═══════════════════════════════════════════
+function updateStatusBar(){
+  if(S.data){
+    document.getElementById('st-dot').className='st-dot ok';
+    const label = S.dataHandle
+      ? `${S.dataHandle.name} ✓上書き対応`
+      : `${S.dataFileName} (読取専用)`;
+    document.getElementById('st-file').textContent=label;
+  }
+  const v=getVehicle(), dc=getCase();
+  document.getElementById('st-selection').textContent=v&&dc?`${v.name} / ${dc.name}`:'—';
+  const d=document.getElementById('st-dirty');
+  d.textContent=S.dirty?'⚠ 未保存の変更あり':'変更なし';
+  d.style.color=S.dirty?'var(--warn)':'var(--text3)';
+}
+
+function notify(msg,type='info'){
+  const c=document.getElementById('notify');
+  const el=document.createElement('div'); el.className=`notif ${type}`; el.textContent=msg;
+  c.appendChild(el); setTimeout(()=>el.remove(),3000);
+}
+
+// 起動時: 前回ファイルの有無を確認してウェルカム画面に反映
+window.addEventListener('load', ()=>{ initResumeButton(); });
+</script>
+</body>
+</html>
